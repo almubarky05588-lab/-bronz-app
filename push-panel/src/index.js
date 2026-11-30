@@ -115,11 +115,35 @@ async function loadConfig(env) {
   const blocks = Array.isArray(c.blocks) ? c.blocks : (c.circles || c.rails ? migrate(c) : DEFAULT_BLOCKS);
   const saleEnd = typeof c.saleEnd === 'string' ? c.saleEnd : DEFAULT_SALE_END;
   const minVersion = typeof c.minVersion === 'string' ? c.minVersion : '';
-  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion };
+  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1 };
+}
+
+// قسم «العيّنات» — يُضاف مرة وحدة أعلى الرئيسية (بعدها يتحكم فيه من اللوحة: نقل/إخفاء/حذف)
+const SAMPLES_IDS = [1881540539, 1666543021, 253275055, 1491454632, 542193332, 859455164];
+async function ensureSamplesBlock(env, c) {
+  if (c.samples1) return c;
+  const raw = await env.CONFIG.get('config');
+  let stored = {};
+  try { stored = raw ? JSON.parse(raw) : {}; } catch { stored = {}; }
+  if (stored.samples1) { c.samples1 = true; return c; }
+  const has = c.blocks.some((b) => b.source === 'custom' && (b.links || []).some((l) => String(l).includes('1881540539')));
+  if (!has) {
+    const block = {
+      type: 'products', source: 'custom', id: 0, title: 'جرّب قبل ما تشتري 🧪', style: 'rail', limit: 10,
+      links: SAMPLES_IDS.map((id) => 'https://bronz-sa.com/ar/?product_id=' + id),
+    };
+    // بعد البنرات والمزايا والدوائر (أول أقسام المنتجات)
+    const at = c.blocks.findIndex((b) => b.type === 'products');
+    c.blocks.splice(at < 0 ? c.blocks.length : at, 0, block);
+  }
+  c.samples1 = true;
+  await env.CONFIG.put('config', JSON.stringify({ ...stored, blocks: c.blocks, samples1: true, v: Date.now() }));
+  return c;
 }
 
 async function getConfig(env) {
-  const c = await loadConfig(env);
+  const c = await ensureSamplesBlock(env, await loadConfig(env));
+  delete c.samples1;
   const b = await loadBrands(env);
   // للتطبيق: الماركات الظاهرة فقط (بدون قائمة غير المربوطة)
   c.brands = b.brands.filter((x) => !x.hidden && x.ids.length).map((x) => ({ en: x.en, ar: x.ar, logo: x.logo, ids: x.ids }));
@@ -323,7 +347,7 @@ function clean(c) {
   // أقل نسخة مسموحة للتطبيق (مثل 1.0.9) — فاضي = بدون تحديث إجباري
   const mv = str(c.minVersion, 20);
   const minVersion = /^\d+(\.\d+){0,3}$/.test(mv) ? mv : '';
-  return { v: Date.now(), blocks, popup, saleEnd, minVersion };
+  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true };
 }
 
 // ───────── الروابط المختصرة ─────────
