@@ -189,7 +189,9 @@ class StoreApi {
     if (l.isEmpty) return null;
     final known = _linkIds[l];
     if (known != null) return known;
-    int? id = int.tryParse(l) ?? int.tryParse(RegExp(r'/p(\d+)(?:$|[/?#])').firstMatch(l)?.group(1) ?? '');
+    int? id = int.tryParse(l) ??
+        int.tryParse(RegExp(r'/p(\d+)(?:$|[/?#])').firstMatch(l)?.group(1) ?? '') ??
+        int.tryParse(RegExp(r'[?&]product_id=(\d+)').firstMatch(l)?.group(1) ?? '');
     if (id == null && l.startsWith('http')) {
       final full = await resolveStoreLink(l);
       id = int.tryParse(RegExp(r'/p(\d+)(?:$|[/?#])').firstMatch(full ?? '')?.group(1) ?? '');
