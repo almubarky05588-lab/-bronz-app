@@ -115,7 +115,7 @@ async function loadConfig(env) {
   const blocks = Array.isArray(c.blocks) ? c.blocks : (c.circles || c.rails ? migrate(c) : DEFAULT_BLOCKS);
   const saleEnd = typeof c.saleEnd === 'string' ? c.saleEnd : DEFAULT_SALE_END;
   const minVersion = typeof c.minVersion === 'string' ? c.minVersion : '';
-  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2 };
+  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3 };
 }
 
 // قسم «العيّنات» — يُضاف مرة وحدة أعلى الرئيسية (بعدها يتحكم فيه من اللوحة: نقل/إخفاء/حذف)
@@ -142,8 +142,22 @@ async function ensureSamplesBlock(env, c) {
   return c;
 }
 
+// تصحيح: شيل قسم العيّنات اللي انضاف آخر الرئيسية (يكفي اللي فوق)
+async function dropBottomSamples(env, c) {
+  if (c.samples3) return c;
+  const raw = await env.CONFIG.get('config');
+  let stored = {};
+  try { stored = raw ? JSON.parse(raw) : {}; } catch { stored = {}; }
+  if (stored.samples3) { c.samples3 = true; return c; }
+  c.blocks = c.blocks.filter((b) => !(b.source === 'custom' && String(b.title || '').startsWith('العيّنات —')));
+  c.samples3 = true;
+  await env.CONFIG.put('config', JSON.stringify({ ...stored, blocks: c.blocks, samples1: true, samples2: true, samples3: true, v: Date.now() }));
+  return c;
+}
+
 async function getConfig(env) {
-  const c = await ensureSamplesBlock(env, await loadConfig(env));
+  const c = await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env)));
+  delete c.samples3;
   delete c.samples1;
   delete c.samples2;
   const b = await loadBrands(env);
@@ -349,7 +363,7 @@ function clean(c) {
   // أقل نسخة مسموحة للتطبيق (مثل 1.0.9) — فاضي = بدون تحديث إجباري
   const mv = str(c.minVersion, 20);
   const minVersion = /^\d+(\.\d+){0,3}$/.test(mv) ? mv : '';
-  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true };
+  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true };
 }
 
 // ───────── الروابط المختصرة ─────────
