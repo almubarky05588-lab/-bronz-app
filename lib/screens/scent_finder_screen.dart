@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/catalog.dart';
 import '../core/product.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
@@ -297,6 +298,65 @@ class ScentFinderCard extends StatelessWidget {
                 height: 34,
                 decoration: const BoxDecoration(color: Color(0xFFC9A35A), shape: BoxShape.circle),
                 child: const Icon(Icons.chevron_left_rounded, color: BronzColors.ink, size: 24),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// بطاقة «العيّنات» — جرّب قبل ما تشتري.
+class SamplesCard extends StatelessWidget {
+  final EdgeInsetsGeometry margin;
+  const SamplesCard({super.key, this.margin = EdgeInsets.zero});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: margin,
+      child: GestureDetector(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => ProductListScreen(
+            title: 'العيّنات',
+            loader: (p) => StoreApi.byIds(sampleProductIds, page: p),
+          ),
+        )),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFBF4E6),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x55C9A35A)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 50,
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                child: const BIcon(BrandIcons.vial, size: 32),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('العيّنات',
+                        style: TextStyle(color: BronzColors.ink, fontSize: 16, fontWeight: FontWeight.w800)),
+                    SizedBox(height: 2),
+                    Text('جرّب قبل ما تشتري — عيّنة 5 مل بـ 25 ريال',
+                        style: TextStyle(color: Color(0xFF8A7650), fontSize: 12.5)),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
+                child: const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 24),
               ),
             ],
           ),

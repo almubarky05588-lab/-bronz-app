@@ -52,6 +52,13 @@ class BrandIcons {
   static const scentWoody = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l9 12h-5l8 10h-5l7 9H10l7-9h-5l8-10h-5z" fill="#E7E5E0" stroke="#141414" stroke-width="2.6"/><path d="M24 36v7" stroke="#C9A35A" stroke-width="3.4"/><circle cx="20" cy="24" r="1.6" fill="#C9A35A"/><circle cx="28" cy="29" r="1.6" fill="#C9A35A"/></svg>';
   static const bottleGold = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6h8v6h-8z" fill="#C9A35A" stroke="#C9A35A" stroke-width="2"/><path d="M18 12h12" stroke="#C9A35A" stroke-width="2.6"/><rect x="11" y="16" width="26" height="26" rx="7" stroke="#C9A35A" stroke-width="2.6"/><path d="M17 26h14" stroke="#C9A35A" stroke-width="2" opacity=".6"/><path d="M38 6l1 2.6 2.6 1-2.6 1L38 13l-1-2.4-2.6-1 2.6-1z" fill="#C9A35A"/></svg>';
 
+  /// عيّنة عطر (زجاجة رذاذ صغيرة)
+  static const vial = '$_o<path d="M21 4h6v6h-6z" fill="$_gold" stroke="$_gold" stroke-width="2"/>'
+      '<path d="M19 10h10v3H19z" fill="$_ink" stroke="$_ink" stroke-width="1.6"/>'
+      '<rect x="16" y="13" width="16" height="31" rx="5" fill="$_cream" stroke="$_ink" stroke-width="2.6"/>'
+      '<path d="M16 27h16v12a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5z" fill="$_gold" opacity=".55"/>'
+      '<path d="M36 9l1.2 3 3 1.2-3 1.2L36 17.5l-1.2-3-3-1.2 3-1.2z" fill="$_gold"/>$_c';
+
   /// إشعار «أبلغني عند التوفّر»
   static const bellPlus = '$_o<path d="M13 34V23a11 11 0 0 1 22 0v11l3 4H10z" fill="$_cream" stroke="$_ink" stroke-width="2.6"/>'
       '<path d="M20 42.5a4.2 4.2 0 0 0 8 0" stroke="$_gold" stroke-width="3"/>'

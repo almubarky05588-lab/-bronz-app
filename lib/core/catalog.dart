@@ -75,3 +75,6 @@ StoreCategory? findCategory(int id) {
   }
   return null;
 }
+
+/// العيّنات (البوكس أول) — قسم «جرّب قبل ما تشتري».
+const sampleProductIds = <int>[1881540539, 1666543021, 253275055, 1491454632, 542193332, 859455164];

@@ -118,6 +118,13 @@ class CategoriesScreen extends StatelessWidget {
                 child: ScentFinderCard(margin: EdgeInsets.fromLTRB(20, 14, 20, 0)),
               ),
             ),
+            // ─── العيّنات
+            const SliverToBoxAdapter(
+              child: FadeSlideIn(
+                order: 2,
+                child: SamplesCard(margin: EdgeInsets.fromLTRB(20, 10, 20, 0)),
+              ),
+            ),
             // ─── الماركات (من لوحة برونز)
             SliverToBoxAdapter(
               child: ValueListenableBuilder<AppConfig?>(
