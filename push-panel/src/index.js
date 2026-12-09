@@ -228,7 +228,7 @@ async function reorderSections(env, c) {
 }
 
 async function getConfig(env) {
-  const c = await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env))));
+  const c = await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env)))));
   delete c.banners1;
   delete c.order2;
   delete c.samples3;
