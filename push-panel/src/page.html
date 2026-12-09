@@ -193,6 +193,7 @@ textarea{resize:none;min-height:86px;line-height:1.6}
     <div class="chips row" id="addBlock">
       <button data-v="circles">＋ أيقونات</button>
       <button data-v="products">＋ منتجات</button>
+      <button data-v="banner">＋ بانر (صورة فوق قسم)</button>
       <button data-v="banners">＋ البانرات</button>
       <button data-v="features">＋ شريط المزايا</button>
     </div>
@@ -381,7 +382,7 @@ var cfg = null, cats = [];
 var PIN = 'bronz_pin';
 var SPECIAL = { latest: 'وصل حديثًا', best: 'الأكثر مبيعًا', rated: 'الأعلى تقييمًا', offers: 'العروض' };
 var ICONS = { offers: '%', latest: '✦', best: '★', rated: '♥', category: '🏷', product: '🛍', url: '🔗', none: '•' };
-var BLOCK_NAME = { banners: 'البانرات', features: 'شريط المزايا', circles: 'أيقونات', products: 'منتجات' };
+var BLOCK_NAME = { banner: 'بانر', banners: 'البانرات', features: 'شريط المزايا', circles: 'أيقونات', products: 'منتجات' };
 var LINK_NAME = { category: 'قسم', product: 'منتج', url: 'رابط من المتجر', offers: 'العروض', latest: 'وصل حديثًا', best: 'الأكثر مبيعًا', rated: 'الأعلى تقييمًا', none: 'بدون رابط' };
 function catName(id) { id = Number(id); for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].name; return 'قسم ' + id; }
 
@@ -455,6 +456,25 @@ function renderIcon(list, it, i) {
   return w;
 }
 
+function linkRow(it) {
+  var r2 = el('div', 'r2');
+  it.link = it.link || { to: 'none', value: '' };
+  var ls = el('select');
+  Object.keys(LINK_NAME).forEach(function (k) { opt(ls, k, LINK_NAME[k]); });
+  ls.value = it.link.to; r2.appendChild(ls);
+  var val;
+  if (it.link.to === 'category') {
+    val = catSelect(it.link.value, function (v) { it.link.value = v; });
+  } else if (it.link.to === 'product' || it.link.to === 'url') {
+    val = el('input'); val.dir = 'ltr'; val.value = it.link.value || '';
+    val.placeholder = it.link.to === 'product' ? 'رابط المنتج أو رقمه' : 'https://bronz-sa.com/...';
+    val.oninput = function () { it.link.value = val.value.trim(); };
+  }
+  if (val) r2.appendChild(val);
+  ls.onchange = function () { it.link = { to: ls.value, value: '' }; renderHome(); };
+  return r2;
+}
+
 function renderBlock(b, i) {
   var card = el('div', 'card blk' + (b.hidden ? ' off' : ''));
   var bh = el('div', 'bh');
@@ -463,7 +483,7 @@ function renderBlock(b, i) {
     var t = el('input'); t.value = b.title || '';
     t.placeholder = b.type === 'circles' ? 'عنوان (اختياري)' : 'عنوان الصف';
     t.oninput = function () { b.title = t.value; }; bh.appendChild(t);
-  } else bh.appendChild(el('span', 'hint', b.type === 'banners' ? 'من لوحة سلة تلقائيًا' : 'أصلي · شحن سريع · دفع آمن'));
+  } else bh.appendChild(el('span', 'hint', b.type === 'banners' ? 'من لوحة سلة تلقائيًا' : b.type === 'banner' ? 'اضغط الصورة لتغييرها' : 'أصلي · شحن سريع · دفع آمن'));
   var ctl = el('div', 'ctl');
   ctl.appendChild(mkBtn('↑', function () { move(cfg.blocks, i, -1); }));
   ctl.appendChild(mkBtn('↓', function () { move(cfg.blocks, i, 1); }));
@@ -471,6 +491,17 @@ function renderBlock(b, i) {
   ctl.appendChild(mkBtn('✕', function () { if (confirm('حذف قطعة «' + (b.title || BLOCK_NAME[b.type]) + '»؟')) { cfg.blocks.splice(i, 1); renderHome(); } }));
   bh.appendChild(ctl); card.appendChild(bh);
 
+  if (b.type === 'banner') {
+    var bs = el('div', 'sub');
+    var pic = el('div');
+    pic.style.cssText = 'width:100%;aspect-ratio:728/250;border-radius:14px;background:#f1ede6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#8a8175;font-size:14px;cursor:pointer';
+    if (b.image) pic.style.backgroundImage = 'url("' + b.image + '")'; else pic.textContent = '＋ اختر صورة البانر';
+    pic.onclick = function () { openSheet(b, 1600); };
+    bs.appendChild(pic);
+    bs.appendChild(el('p', 'hint', 'وين يودّي لما العميل يضغطه:'));
+    bs.appendChild(linkRow(b));
+    card.appendChild(bs);
+  }
   if (b.type === 'circles') {
     var sub = el('div', 'sub');
     sub.appendChild(segOf({ 1: 'صف واحد', 2: 'صفين', 3: 'شبكة كاملة' }, b.rows || 1, function (k) { b.rows = Number(k); renderHome(); }));
@@ -537,6 +568,7 @@ document.querySelectorAll('#addBlock button').forEach(function (btn) {
     if (!cfg) return;
     var t = btn.getAttribute('data-v'), b = { type: t };
     if (t === 'circles') { b.rows = 1; b.title = ''; b.items = [{ label: '', image: '', link: { to: 'category', value: '' } }]; }
+    if (t === 'banner') { b.image = ''; b.link = { to: 'none', value: '' }; }
     if (t === 'products') { b.source = 'best'; b.title = 'الأكثر مبيعًا'; b.style = 'rail'; b.limit = 10; }
     cfg.blocks.push(b); renderHome(); toast('انضافت «' + BLOCK_NAME[t] + '» تحت — رتّبها بالأسهم');
     setTimeout(function () { var l = $('blocks').lastChild; if (l) l.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
@@ -580,8 +612,8 @@ function uploadFile(file, max) {
     return o.url;
   }); });
 }
-var sheetTarget = null, fileCb = null;
-function openSheet(it) { sheetTarget = it; $('sheet').classList.remove('hide'); }
+var sheetTarget = null, sheetMax = 600, fileCb = null;
+function openSheet(it, max) { sheetTarget = it; sheetMax = max || 600; $('sheet').classList.remove('hide'); }
 function closeSheet() { $('sheet').classList.add('hide'); }
 $('shCancel').onclick = closeSheet;
 $('sheet').onclick = function (e) { if (e.target === $('sheet')) closeSheet(); };
@@ -595,8 +627,8 @@ $('shLink').onclick = function () {
 function pickFile(cb) { fileCb = cb; $('fileIn').value = ''; $('fileIn').click(); }
 $('fileIn').onchange = function () { var f = $('fileIn').files[0]; if (f && fileCb) fileCb(f); };
 $('shUpload').onclick = function () {
-  var it = sheetTarget; closeSheet();
-  pickFile(function (f) { uploadFile(f, 600).then(function (u) { it.image = u; renderHome(); toast('انرفعت ✓ — لا تنسى «حفظ ونشر»'); }).catch(function (e) { toast(e.message); }); });
+  var it = sheetTarget, mx = sheetMax; closeSheet();
+  pickFile(function (f) { uploadFile(f, mx).then(function (u) { it.image = u; renderHome(); toast('انرفعت ✓ — لا تنسى «حفظ ونشر»'); }).catch(function (e) { toast(e.message); }); });
 };
 
 /* ───── البوب اب ───── */

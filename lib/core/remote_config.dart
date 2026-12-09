@@ -87,7 +87,7 @@ class HeroSlide {
       );
 }
 
-/// قطعة في الرئيسية: hero | banners | features | circles | products
+/// قطعة في الرئيسية: hero | banners | banner | features | circles | products
 class HomeBlock {
   final String type;
   final bool hidden;
@@ -128,10 +128,13 @@ class HomeBlock {
             .map(HeroSlide.fromJson)
             .toList(),
         rows: (int.tryParse('${m['rows'] ?? ''}') ?? 1).clamp(1, 3),
-        items: (m['items'] is List ? m['items'] as List : const [])
-            .whereType<Map>()
-            .map(IconItem.fromJson)
-            .toList(),
+        // بانر واحد (صورة + رابط) يُقرأ كعنصر واحد في items
+        items: m['type'] == 'banner'
+            ? [IconItem(image: '${m['image'] ?? ''}'.trim(), link: LinkTarget.fromJson(m['link']))]
+            : (m['items'] is List ? m['items'] as List : const [])
+                .whereType<Map>()
+                .map(IconItem.fromJson)
+                .toList(),
         source: '${m['source'] ?? 'latest'}',
         id: int.tryParse('${m['id'] ?? ''}'),
         links: (m['links'] is List ? m['links'] as List : const [])

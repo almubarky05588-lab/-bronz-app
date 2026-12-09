@@ -1,4 +1,5 @@
 New in this release:
+• Section banners on the home screen
 • My Wallet: see your Bronz balance and history from your account
 • In-app alert when your order status changes
 • A new Bronz notification tone

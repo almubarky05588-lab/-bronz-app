@@ -115,7 +115,7 @@ async function loadConfig(env) {
   const blocks = Array.isArray(c.blocks) ? c.blocks : (c.circles || c.rails ? migrate(c) : DEFAULT_BLOCKS);
   const saleEnd = typeof c.saleEnd === 'string' ? c.saleEnd : DEFAULT_SALE_END;
   const minVersion = typeof c.minVersion === 'string' ? c.minVersion : '';
-  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3 };
+  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1 };
 }
 
 // قسم «العيّنات» — يُضاف مرة وحدة أعلى الرئيسية (بعدها يتحكم فيه من اللوحة: نقل/إخفاء/حذف)
@@ -155,8 +155,43 @@ async function dropBottomSamples(env, c) {
   return c;
 }
 
+// مرة وحدة: بانرات المتجر فوق أقسامها (مثل الموقع) + «جرّب قبل ما تشتري» تحت العود والبخور
+const STORE_BANNERS = [
+  { before: (b) => b.source === 'best', image: 'https://cdn.files.salla.network/other/320693818/3c151976-418e-40e0-9a13-2a1df81e192f-standard.webp', link: { to: 'best', value: '' } },
+  { before: (b) => b.source === 'category' && Number(b.id) === 636667848, image: 'https://cdn.files.salla.network/other/320693818/5fd8fc08-5dec-4174-a1c8-a0b600992cb6-standard.webp', link: { to: 'category', value: '636667848' } },
+  { before: (b) => b.source === 'category' && Number(b.id) === 2011162313, image: 'https://cdn.files.salla.network/other/320693818/448e3bae-1eaf-42ea-b57d-6810a084db49-standard.webp', link: { to: 'category', value: '2011162313' } },
+  { before: (b) => b.source === 'category' && Number(b.id) === 952945814, image: 'https://cdn.salla.sa/form-builder/xzDZizy1WfONQ16QvgV2ygriLXJqqQLzTaQuTLw4.png', link: { to: 'category', value: '952945814' } },
+  { before: (b) => b.source === 'category' && Number(b.id) === 1860677013, image: 'https://cdn.salla.sa/form-builder/ZwGViJlHnRD9iIZaRtJokHA72xGj7kAO6ZYOd6FA.png', link: { to: 'category', value: '1860677013' } },
+];
+async function addStoreBanners(env, c) {
+  if (c.banners1) return c;
+  const raw = await env.CONFIG.get('config');
+  let stored = {};
+  try { stored = raw ? JSON.parse(raw) : {}; } catch { stored = {}; }
+  if (stored.banners1) { c.banners1 = true; return c; }
+  const isSamples = (b) => b.source === 'custom' && (b.links || []).some((l) => String(l).includes('1881540539'));
+  // انقل العيّنات تحت العود والبخور
+  const si = c.blocks.findIndex(isSamples);
+  if (si >= 0) {
+    const [s] = c.blocks.splice(si, 1);
+    const oi = c.blocks.findIndex((b) => b.type === 'products' && b.source === 'category' && Number(b.id) === 781738507);
+    c.blocks.splice(oi < 0 ? c.blocks.length : oi + 1, 0, s);
+  }
+  // البانرات فوق أقسامها
+  for (const sb of STORE_BANNERS) {
+    const i = c.blocks.findIndex((b) => b.type === 'products' && sb.before(b));
+    if (i < 0) continue;
+    if (i > 0 && c.blocks[i - 1].type === 'banner') continue;
+    c.blocks.splice(i, 0, { type: 'banner', hidden: false, image: sb.image, link: sb.link });
+  }
+  c.banners1 = true;
+  await env.CONFIG.put('config', JSON.stringify({ ...stored, blocks: c.blocks, samples1: true, samples2: true, samples3: true, banners1: true, v: Date.now() }));
+  return c;
+}
+
 async function getConfig(env) {
-  const c = await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env)));
+  const c = await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env))));
+  delete c.banners1;
   delete c.samples3;
   delete c.samples1;
   delete c.samples2;
@@ -316,6 +351,10 @@ function cleanBlock(b) {
           link: cleanLink(sl.link),
         })),
       };
+    case 'banner': {
+      const image = str(b.image, 600);
+      return image ? { type: 'banner', hidden, image, link: cleanLink(b.link) } : null;
+    }
     case 'circles':
       return {
         type: 'circles', hidden,
@@ -363,7 +402,7 @@ function clean(c) {
   // أقل نسخة مسموحة للتطبيق (مثل 1.0.9) — فاضي = بدون تحديث إجباري
   const mv = str(c.minVersion, 20);
   const minVersion = /^\d+(\.\d+){0,3}$/.test(mv) ? mv : '';
-  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true };
+  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true };
 }
 
 // ───────── الروابط المختصرة ─────────
@@ -400,6 +439,9 @@ async function resolveLinks(c) {
           jobs.push(resolveLink(sl.link.value).then((v) => { sl.link.value = v; }));
         }
       }
+    }
+    if (b.type === 'banner' && ['product', 'url'].includes(b.link.to) && b.link.value) {
+      jobs.push(resolveLink(b.link.value).then((v) => { b.link.value = v; }));
     }
     if (b.type !== 'circles') continue;
     for (const it of b.items) {

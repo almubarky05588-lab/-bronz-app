@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -61,6 +62,7 @@ class HomeScreen extends StatelessWidget {
         'banners' => const Padding(padding: EdgeInsets.only(bottom: 18), child: BannerCarousel()),
         'features' => const Padding(padding: EdgeInsets.only(bottom: 18), child: _Features()),
         'circles' => _iconsBlock(context, b),
+        'banner' => _bannerBlock(b),
         'products' => _productsBlock(context, b),
         _ => null,
       };
@@ -68,6 +70,34 @@ class HomeScreen extends StatelessWidget {
       out.add(FadeSlideIn(key: ValueKey('blk-$i-${b.type}'), order: order++, child: w));
     }
     return out;
+  }
+
+  // ───────── بانر فوق القسم (صورة + رابط) ─────────
+
+  Widget? _bannerBlock(HomeBlock b) {
+    if (b.items.isEmpty || b.items.first.image.isEmpty) return null;
+    final it = b.items.first;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      child: Pressable(
+        scale: 0.98,
+        onTap: () {
+          final d = it.link.data(title: _iconLabel(it));
+          if (d != null) Push.open(d);
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: CachedNetworkImage(
+            imageUrl: it.image,
+            width: double.infinity,
+            fit: BoxFit.fitWidth,
+            fadeInDuration: const Duration(milliseconds: 200),
+            placeholder: (_, __) => const AspectRatio(aspectRatio: 728 / 250, child: ColoredBox(color: BronzColors.tile)),
+            errorWidget: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
   }
 
   // ───────── قطعة الأيقونات ─────────
