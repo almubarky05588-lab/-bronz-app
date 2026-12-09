@@ -115,7 +115,7 @@ async function loadConfig(env) {
   const blocks = Array.isArray(c.blocks) ? c.blocks : (c.circles || c.rails ? migrate(c) : DEFAULT_BLOCKS);
   const saleEnd = typeof c.saleEnd === 'string' ? c.saleEnd : DEFAULT_SALE_END;
   const minVersion = typeof c.minVersion === 'string' ? c.minVersion : '';
-  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1 };
+  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1, order2: !!c.order2 };
 }
 
 // قسم «العيّنات» — يُضاف مرة وحدة أعلى الرئيسية (بعدها يتحكم فيه من اللوحة: نقل/إخفاء/حذف)
@@ -189,9 +189,48 @@ async function addStoreBanners(env, c) {
   return c;
 }
 
+// مرة وحدة: الأقسام اللي عليها بانرات تحت بعض، بعدها اللي بدون
+async function reorderSections(env, c) {
+  if (c.order2) return c;
+  const raw = await env.CONFIG.get('config');
+  let stored = {};
+  try { stored = raw ? JSON.parse(raw) : {}; } catch { stored = {}; }
+  if (stored.order2) { c.order2 = true; return c; }
+  const bl = c.blocks;
+  const first = bl.findIndex((b) => b.type === 'products' || b.type === 'banner');
+  if (first >= 0) {
+    const top = bl.slice(0, first);
+    const rest = bl.slice(first);
+    const used = new Set();
+    const out = [];
+    const isCat = (id) => (b) => b.type === 'products' && b.source === 'category' && Number(b.id) === id;
+    const isSamples = (b) => b.source === 'custom' && (b.links || []).some((l) => String(l).includes('1881540539'));
+    const take = (pred, withBanner) => {
+      const i = rest.findIndex((b, k) => !used.has(k) && pred(b));
+      if (i < 0) return;
+      if (withBanner && i > 0 && rest[i - 1].type === 'banner' && !used.has(i - 1)) { used.add(i - 1); out.push(rest[i - 1]); }
+      used.add(i); out.push(rest[i]);
+    };
+    // بانرات + أقسامها
+    take((b) => b.type === 'products' && b.source === 'best', true);
+    [636667848, 2011162313, 952945814, 1860677013].forEach((id) => take(isCat(id), true));
+    // بدون بانرات
+    take((b) => b.type === 'products' && b.source === 'latest');
+    take((b) => b.type === 'products' && b.source === 'offers');
+    take(isCat(781738507), true);
+    take(isSamples);
+    rest.forEach((b, k) => { if (!used.has(k)) out.push(b); });
+    c.blocks = [...top, ...out];
+  }
+  c.order2 = true;
+  await env.CONFIG.put('config', JSON.stringify({ ...stored, blocks: c.blocks, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, v: Date.now() }));
+  return c;
+}
+
 async function getConfig(env) {
-  const c = await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env))));
+  const c = await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env))));
   delete c.banners1;
+  delete c.order2;
   delete c.samples3;
   delete c.samples1;
   delete c.samples2;
@@ -402,7 +441,7 @@ function clean(c) {
   // أقل نسخة مسموحة للتطبيق (مثل 1.0.9) — فاضي = بدون تحديث إجباري
   const mv = str(c.minVersion, 20);
   const minVersion = /^\d+(\.\d+){0,3}$/.test(mv) ? mv : '';
-  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true };
+  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true, order2: true };
 }
 
 // ───────── الروابط المختصرة ─────────
