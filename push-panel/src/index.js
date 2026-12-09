@@ -524,39 +524,13 @@ function normPhone(v) {
 // الإرسال الجماعي/بالفلاتر يتقسم لدفعتين: وحدة بنغمة برونز ووحدة بالنغمة الافتراضية.
 const TONE_FILE = 'bronz_tone.wav';
 async function sendToned(key, msg) {
-  const post = async (m) => {
-    const r = await fetch('https://api.onesignal.com/notifications?c=push', {
-      method: 'POST',
-      headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ app_id: APP_ID, target_channel: 'push', ...m }),
-    });
-    return { status: r.status, out: await r.json().catch(() => ({})) };
-  };
-  // إرسال لأجهزة/عميل محدد: نغمة برونز (ما نعرف اختياره هنا)
-  if (!msg.filters && !msg.included_segments) return post({ ...msg, ios_sound: TONE_FILE });
-  const base = { ...msg };
-  const filters = base.filters ? [...base.filters] : [];
-  delete base.included_segments;
-  delete base.filters;
-  const and = (extra) => [...filters, ...(filters.length ? [{ operator: 'AND' }] : []), extra];
-  // نغمة برونز: اللي اختاروها (وسم tone = bronz)
-  const bronz = await post({ ...base, ios_sound: TONE_FILE, filters: and({ field: 'tag', key: 'tone', relation: '=', value: 'bronz' }) });
-  // الباقي (اختاروا الافتراضية، أو نسخ قديمة ما فيها الوسم) بالنغمة العادية
-  const plain = await post({
-    ...base,
-    filters: [
-      ...and({ field: 'tag', key: 'tone', relation: '=', value: 'default' }),
-      { operator: 'OR' },
-      ...and({ field: 'tag', key: 'tone', relation: 'not_exists' }),
-    ],
+  // كل الإشعارات بنغمة برونز (الأجهزة اللي ما عندها الملف تشغّل النغمة العادية تلقائيًا)
+  const r = await fetch('https://api.onesignal.com/notifications?c=push', {
+    method: 'POST',
+    headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ app_id: APP_ID, target_channel: 'push', ...msg, ios_sound: TONE_FILE }),
   });
-  const n = (x) => (typeof x.out.recipients === 'number' ? x.out.recipients : 0);
-  const ok = bronz.status < 300 ? bronz : plain;
-  const errs = [bronz, plain].filter((x) => x.out && x.out.errors && !String(x.out.errors).includes('not subscribed')).map((x) => x.out.errors);
-  return {
-    status: bronz.status < 300 || plain.status < 300 ? 200 : ok.status,
-    out: { ...(ok.out || {}), recipients: n(bronz) + n(plain), ...(errs.length && n(bronz) + n(plain) === 0 ? { errors: errs[0] } : {}) },
-  };
+  return { status: r.status, out: await r.json().catch(() => ({})) };
 }
 
 function json(o, s = 200, extra = {}) {

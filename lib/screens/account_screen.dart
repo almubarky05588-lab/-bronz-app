@@ -1,4 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -8,7 +7,6 @@ import '../core/config.dart';
 import '../core/favorites.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
-import '../core/notify_tone.dart';
 import '../core/order_watch.dart';
 import '../widgets/common.dart';
 import 'wallet_screen.dart';
@@ -207,23 +205,6 @@ class _AccountScreenState extends State<AccountScreen> {
               title: 'محفظتي',
               subtitle: 'رصيدك في برونز وحركاته',
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // ─── نغمة الإشعارات ───
-          FadeSlideIn(
-            order: 1,
-            child: StatefulBuilder(
-              builder: (context, refresh) => _MenuCard(
-                icon: Icons.notifications_active_outlined,
-                title: 'نغمة الإشعارات',
-                subtitle: NotifyTone.current == NotifyTone.bronz ? 'نغمة برونز' : 'النغمة الافتراضية للجوال',
-                onTap: () async {
-                  await _pickTone(context);
-                  refresh(() {});
-                },
-              ),
             ),
           ),
           const SizedBox(height: 26),
@@ -520,83 +501,5 @@ class _MenuCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// اختيار نغمة الإشعارات (مع تجربة الصوت).
-Future<void> _pickTone(BuildContext context) async {
-  final player = AudioPlayer();
-  try {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) {
-          Widget option(String tone, String title, String sub) {
-            final on = NotifyTone.current == tone;
-            return Pressable(
-              scale: 0.98,
-              onTap: () async {
-                await NotifyTone.set(tone);
-                set(() {});
-                if (tone == NotifyTone.bronz) {
-                  try {
-                    await player.stop();
-                    await player.play(AssetSource('sounds/${NotifyTone.fileName}'));
-                  } catch (_) {}
-                }
-              },
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: on ? const Color(0xFFFBF4E6) : const Color(0xFFF7F5F0),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: on ? BronzColors.gold : Colors.transparent, width: 1.6),
-                ),
-                child: Row(
-                  children: [
-                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                        color: on ? BronzColors.gold : BronzColors.muted),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                          const SizedBox(height: 2),
-                          Text(sub, style: const TextStyle(color: BronzColors.muted, fontSize: 12.5)),
-                        ],
-                      ),
-                    ),
-                    if (tone == NotifyTone.bronz) const Icon(Icons.play_circle_outline_rounded, color: BronzColors.ink),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('نغمة الإشعارات',
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 16),
-                  option(NotifyTone.bronz, 'نغمة برونز', 'نغمة خاصة لإشعارات برونز — اضغط لتجربتها'),
-                  option(NotifyTone.def, 'النغمة الافتراضية', 'نفس نغمة إشعارات جوالك'),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  } finally {
-    player.dispose();
   }
 }
