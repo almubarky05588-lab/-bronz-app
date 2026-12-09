@@ -12,6 +12,8 @@ import 'core/remote_config.dart';
 import 'core/store_bridge.dart';
 import 'core/theme.dart';
 import 'screens/shell.dart';
+import 'core/notify_tone.dart';
+import 'core/order_watch.dart';
 import 'widgets/common.dart';
 import 'widgets/promo_popup.dart';
 import 'widgets/update_prompt.dart';
@@ -22,6 +24,7 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
   await Future.wait([Cart.instance.load(), Favorites.instance.load()]);
   Push.init();
+  NotifyTone.init(); // نغمة برونز للإشعارات
   RemoteConfig.instance.ensure(); // قطع الرئيسية والبوب اب من لوحة برونز
   runApp(const BronzApp());
 }
@@ -94,6 +97,7 @@ class _LaunchState extends State<_Launch> with WidgetsBindingObserver {
         RemoteConfig.instance.refresh().then((_) async {
           if (!await UpdatePrompt.check()) PromoPopup.maybeShow();
         });
+        OrderWatch.check();
       }
     }
   }
@@ -119,7 +123,11 @@ class _LaunchState extends State<_Launch> with WidgetsBindingObserver {
     setState(() => _removeSplash = true);
 
     Push.uiReady();
-    if (storeReady) Push.identify();
+    if (storeReady) {
+      Push.identify();
+      // تنبيه لو تغيّرت حالة طلب من آخر مرة
+      Future.delayed(const Duration(seconds: 4), OrderWatch.check);
+    }
 
     if (kScreenshots) return; // وضع تصوير المتجر: بدون نوافذ
 

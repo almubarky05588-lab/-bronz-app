@@ -156,6 +156,15 @@ textarea{resize:none;min-height:86px;line-height:1.6}
     <button class="btn" id="send">إرسال الإشعار</button>
     <div id="res"></div>
     <div class="card" style="margin-top:14px">
+      <div class="h">💰 إشعار رصيد المحفظة</div>
+      <p class="hint" style="margin-bottom:10px">أضف الرصيد للعميل من لوحة سلة أولًا، ثم اكتب جواله والمبلغ هنا — يوصله إشعار فوري، ولما يضغطه تفتح محفظته في التطبيق.</p>
+      <input id="wPhone" dir="ltr" inputmode="tel" placeholder="جوال العميل: 05xxxxxxxx">
+      <input id="wAmount" dir="ltr" inputmode="decimal" placeholder="المبلغ بالريال" style="margin-top:8px">
+      <input id="wNote" placeholder="سبب الرصيد (اختياري): مثل تعويض عن تأخير الطلب" style="margin-top:8px">
+      <button class="btn" id="wSend" style="margin-top:12px">إرسال إشعار الرصيد</button>
+      <div id="wRes" class="hint" style="margin-top:8px"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
       <div class="h">🤖 إشعارات تلقائية</div>
       <p class="hint">تشتغل لحالها كل ساعة: تذكير لكل عميل ترك منتجات في السلة (بعد ساعة، مرة وحدة، وما ترسل بين 1 الفجر و8 الصبح) — وإشعار «رجع متوفّر» لكل عميل ضغط «أبلغني عند التوفّر».</p>
       <div id="autoBox" class="hint">جاري التحميل…</div>
@@ -290,6 +299,24 @@ function syncKey() {
   fetch('/key', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: LS.get(KEY) }) })
     .catch(function () {}).then(loadAuto);
 }
+function sendWallet() {
+  var phone = $('wPhone').value.replace(/\D/g, '');
+  var amount = $('wAmount').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  var note = $('wNote').value.trim();
+  if (phone.length < 9) return ($('wRes').textContent = 'اكتب جوال العميل صح');
+  if (!(parseFloat(amount) > 0)) return ($('wRes').textContent = 'اكتب المبلغ');
+  var body = 'انضاف لمحفظتك ' + amount + ' ريال' + (note ? ' — ' + note : '') + '. استخدمه في طلبك الجاي من برونز 🛍️';
+  $('wSend').disabled = true; $('wRes').textContent = 'جاري الإرسال…';
+  fetch('/send', { method: 'POST', headers: { 'content-type': 'application/json', 'x-key': LS.get(KEY) },
+    body: JSON.stringify({ title: 'رصيد جديد في محفظتك 🎁', body: body, phone: phone, open: 'wallet' }) })
+    .then(function (r) { return r.json(); })
+    .then(function (o) {
+      if (o.recipients > 0) { $('wRes').textContent = '✅ وصل الإشعار للعميل'; $('wPhone').value = ''; $('wAmount').value = ''; $('wNote').value = ''; }
+      else $('wRes').textContent = '⚠️ ما وصل — العميل ما سجّل دخول في التطبيق بهذا الجوال (أو ما فعّل الإشعارات)';
+    })
+    .catch(function () { $('wRes').textContent = 'تعذّر الإرسال، حاول مرة ثانية'; })
+    .then(function () { $('wSend').disabled = false; });
+}
 function loadAuto() {
   fetch('/auto').then(function (r) { return r.json(); }).then(function (a) {
     var box = $('autoBox'); box.innerHTML = '';
@@ -303,6 +330,7 @@ function loadAuto() {
   }).catch(function () { $('autoBox').textContent = 'تعذّر تحميل الحالة'; });
 }
 $('saveKey').onclick = function () { var k = $('keyIn').value.trim(); if (!k) return; LS.set(KEY, k); showKey(); };
+$('wSend').onclick = sendWallet;
 $('resetKey').onclick = function () { if (confirm('تبي تغيّر مفتاح OneSignal؟')) { LS.del(KEY); $('keyIn').value = ''; showKey(); } };
 var hints = {
   order: ['رقم الطلب', 'رقم الطلب الداخلي في سلة (من رابط صفحة الطلب).'],

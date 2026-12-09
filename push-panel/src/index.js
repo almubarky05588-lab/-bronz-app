@@ -485,7 +485,9 @@ async function send(req, env) {
     contents: { en: body, ar: body },
   };
   const customer = str(b.customer, 40);
-  if (customer) msg.include_aliases = { external_id: [customer] };
+  const phone = normPhone(b.phone);
+  if (phone) msg.filters = [{ field: 'tag', key: 'phone', relation: '=', value: phone }];
+  else if (customer) msg.include_aliases = { external_id: [customer] };
   else msg.included_segments = ['Total Subscriptions'];
 
   const v = str(b.value, 500);
@@ -502,17 +504,59 @@ async function send(req, env) {
   }
   if (b.open === 'url' && v) data.url = v;
   if (b.open === 'offers') data.offers = '1';
+  if (b.open === 'wallet') data.wallet = '1';
   if (Object.keys(data).length) msg.data = data;
 
-  const r = await fetch('https://api.onesignal.com/notifications?c=push', {
-    method: 'POST',
-    headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(msg),
-  });
-  const out = await r.json().catch(() => ({}));
+  const res = await sendToned(key, msg);
   // المفتاح شغّال؟ نحفظه للتذكيرات التلقائية
-  if (r.ok && env) await env.CONFIG.put('os_key', key);
-  return json(out, r.status);
+  if (res.status < 300 && env) await env.CONFIG.put('os_key', key);
+  return json(res.out, res.status);
+}
+
+/** جوال سعودي → آخر 9 أرقام (5xxxxxxxx) أو '' */
+function normPhone(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  return d.length >= 9 ? d.slice(-9) : '';
+}
+
+// ───────── نغمة الإشعارات ─────────
+// كل عميل يختار من التطبيق: «نغمة برونز» (الافتراضي) أو نغمة جواله — محفوظة كوسم tone.
+// الإرسال الجماعي/بالفلاتر يتقسم لدفعتين: وحدة بنغمة برونز ووحدة بالنغمة الافتراضية.
+const TONE_FILE = 'bronz_tone.wav';
+async function sendToned(key, msg) {
+  const post = async (m) => {
+    const r = await fetch('https://api.onesignal.com/notifications?c=push', {
+      method: 'POST',
+      headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ app_id: APP_ID, target_channel: 'push', ...m }),
+    });
+    return { status: r.status, out: await r.json().catch(() => ({})) };
+  };
+  // إرسال لأجهزة/عميل محدد: نغمة برونز (ما نعرف اختياره هنا)
+  if (!msg.filters && !msg.included_segments) return post({ ...msg, ios_sound: TONE_FILE });
+  const base = { ...msg };
+  const filters = base.filters ? [...base.filters] : [];
+  delete base.included_segments;
+  delete base.filters;
+  const and = (extra) => [...filters, ...(filters.length ? [{ operator: 'AND' }] : []), extra];
+  // نغمة برونز: اللي اختاروها (وسم tone = bronz)
+  const bronz = await post({ ...base, ios_sound: TONE_FILE, filters: and({ field: 'tag', key: 'tone', relation: '=', value: 'bronz' }) });
+  // الباقي (اختاروا الافتراضية، أو نسخ قديمة ما فيها الوسم) بالنغمة العادية
+  const plain = await post({
+    ...base,
+    filters: [
+      ...and({ field: 'tag', key: 'tone', relation: '=', value: 'default' }),
+      { operator: 'OR' },
+      ...and({ field: 'tag', key: 'tone', relation: 'not_exists' }),
+    ],
+  });
+  const n = (x) => (typeof x.out.recipients === 'number' ? x.out.recipients : 0);
+  const ok = bronz.status < 300 ? bronz : plain;
+  const errs = [bronz, plain].filter((x) => x.out && x.out.errors && !String(x.out.errors).includes('not subscribed')).map((x) => x.out.errors);
+  return {
+    status: bronz.status < 300 || plain.status < 300 ? 200 : ok.status,
+    out: { ...(ok.out || {}), recipients: n(bronz) + n(plain), ...(errs.length && n(bronz) + n(plain) === 0 ? { errors: errs[0] } : {}) },
+  };
 }
 
 function json(o, s = 200, extra = {}) {
@@ -546,12 +590,7 @@ async function saveKey(req, env) {
 }
 
 async function osSend(key, msg) {
-  const r = await fetch('https://api.onesignal.com/notifications?c=push', {
-    method: 'POST',
-    headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ app_id: APP_ID, target_channel: 'push', ...msg }),
-  });
-  return { status: r.status, out: await r.json().catch(() => ({})) };
+  return sendToned(key, msg);
 }
 
 /** السلال المتروكة: كل عميل غيّر سلته قبل 1–2 ساعة وما طلب، يوصله تذكير واحد.

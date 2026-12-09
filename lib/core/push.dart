@@ -3,6 +3,7 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../screens/cart_screen.dart';
+import '../screens/wallet_screen.dart';
 import '../screens/category_screen.dart';
 import '../screens/orders_screen.dart';
 import '../screens/product_screen.dart';
@@ -59,9 +60,22 @@ class Push {
     try {
       final res = await StoreBridge.instance.call('me');
       if (res is Map && res['guest'] == false && res['user'] is Map) {
-        final id = '${(res['user'] as Map)['id'] ?? ''}';
+        final u = res['user'] as Map;
+        final id = '${u['id'] ?? ''}';
         if (id.isNotEmpty && id != 'null') OneSignal.login(id);
+        // رقم الجوال (آخر 9 أرقام) — عشان اللوحة ترسل للعميل بجواله (مثل إشعار رصيد المحفظة)
+        final digits = '${u['mobile'] ?? u['phone'] ?? ''}'.replaceAll(RegExp(r'\D'), '');
+        if (digits.length >= 9) OneSignal.User.addTags({'phone': digits.substring(digits.length - 9)});
       }
+    } catch (_) {}
+  }
+
+  /// يحفظ جوال العميل (اللي سجّل فيه دخول) كوسم — احتياط لو سلة ما رجّعت الجوال.
+  static void tagPhone(String phone) {
+    if (!_ready) return;
+    try {
+      final d = phone.replaceAll(RegExp(r'\D'), '');
+      if (d.length >= 9) OneSignal.User.addTags({'phone': d.substring(d.length - 9)});
     } catch (_) {}
   }
 
@@ -106,6 +120,10 @@ class Push {
           ),
         ),
       ));
+      return;
+    }
+    if (d['wallet'] != null) {
+      nav.push(MaterialPageRoute(builder: (_) => const WalletScreen()));
       return;
     }
     if (d['cart'] != null) {

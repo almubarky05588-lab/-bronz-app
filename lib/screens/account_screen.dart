@@ -1,3 +1,5 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,7 +8,10 @@ import '../core/config.dart';
 import '../core/favorites.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
+import '../core/notify_tone.dart';
+import '../core/order_watch.dart';
 import '../widgets/common.dart';
+import 'wallet_screen.dart';
 import '../widgets/motion.dart';
 import '../widgets/product_card.dart';
 import 'login_screen.dart';
@@ -181,36 +186,43 @@ class _AccountScreenState extends State<AccountScreen> {
           // ─── طلباتي ───
           FadeSlideIn(
             order: 1,
-            child: Pressable(
-              scale: 0.98,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const OrdersScreen()),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: _card,
-                child: const Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 21,
-                      backgroundColor: BronzColors.ink,
-                      child: Icon(Icons.receipt_long_outlined, color: BronzColors.gold, size: 21),
-                    ),
-                    SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('طلباتي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
-                          SizedBox(height: 2),
-                          Text('حالة طلباتك والفواتير وتتبّع الشحن',
-                              style: TextStyle(color: BronzColors.muted, fontSize: 12.5)),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 15, color: BronzColors.muted),
-                  ],
-                ),
+            child: _MenuCard(
+              icon: Icons.receipt_long_outlined,
+              title: 'طلباتي',
+              subtitle: 'حالة طلباتك والفواتير وتتبّع الشحن',
+              dot: OrderWatch.unseen,
+              onTap: () {
+                OrderWatch.unseen.value = false;
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersScreen()));
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // ─── محفظتي ───
+          FadeSlideIn(
+            order: 1,
+            child: _MenuCard(
+              icon: Icons.account_balance_wallet_outlined,
+              title: 'محفظتي',
+              subtitle: 'رصيدك في برونز وحركاته',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())),
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // ─── نغمة الإشعارات ───
+          FadeSlideIn(
+            order: 1,
+            child: StatefulBuilder(
+              builder: (context, refresh) => _MenuCard(
+                icon: Icons.notifications_active_outlined,
+                title: 'نغمة الإشعارات',
+                subtitle: NotifyTone.current == NotifyTone.bronz ? 'نغمة برونز' : 'النغمة الافتراضية للجوال',
+                onTap: () async {
+                  await _pickTone(context);
+                  refresh(() {});
+                },
               ),
             ),
           ),
@@ -448,5 +460,143 @@ class _Perk extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+
+/// بطاقة من قائمة «حسابي».
+class _MenuCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final ValueListenable<bool>? dot;
+  const _MenuCard({required this.icon, required this.title, required this.subtitle, required this.onTap, this.dot});
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      scale: 0.98,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: BronzColors.line),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 21,
+              backgroundColor: BronzColors.ink,
+              child: Icon(icon, color: BronzColors.gold, size: 21),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: const TextStyle(color: BronzColors.muted, fontSize: 12.5)),
+                ],
+              ),
+            ),
+            if (dot != null)
+              ValueListenableBuilder<bool>(
+                valueListenable: dot!,
+                builder: (_, on, __) => on
+                    ? Container(
+                        width: 10,
+                        height: 10,
+                        margin: const EdgeInsetsDirectional.only(end: 10),
+                        decoration: const BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            const Icon(Icons.arrow_forward_ios_rounded, size: 15, color: BronzColors.muted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// اختيار نغمة الإشعارات (مع تجربة الصوت).
+Future<void> _pickTone(BuildContext context) async {
+  final player = AudioPlayer();
+  try {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) {
+          Widget option(String tone, String title, String sub) {
+            final on = NotifyTone.current == tone;
+            return Pressable(
+              scale: 0.98,
+              onTap: () async {
+                await NotifyTone.set(tone);
+                set(() {});
+                if (tone == NotifyTone.bronz) {
+                  try {
+                    await player.stop();
+                    await player.play(AssetSource('sounds/${NotifyTone.fileName}'));
+                  } catch (_) {}
+                }
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: on ? const Color(0xFFFBF4E6) : const Color(0xFFF7F5F0),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: on ? BronzColors.gold : Colors.transparent, width: 1.6),
+                ),
+                child: Row(
+                  children: [
+                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                        color: on ? BronzColors.gold : BronzColors.muted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                          const SizedBox(height: 2),
+                          Text(sub, style: const TextStyle(color: BronzColors.muted, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    if (tone == NotifyTone.bronz) const Icon(Icons.play_circle_outline_rounded, color: BronzColors.ink),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('نغمة الإشعارات',
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 16),
+                  option(NotifyTone.bronz, 'نغمة برونز', 'نغمة خاصة لإشعارات برونز — اضغط لتجربتها'),
+                  option(NotifyTone.def, 'النغمة الافتراضية', 'نفس نغمة إشعارات جوالك'),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  } finally {
+    player.dispose();
   }
 }

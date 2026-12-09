@@ -20,6 +20,7 @@ dependencies:
   onesignal_flutter: ^5.2.0
   flutter_svg: ^2.0.17
   audioplayers: ^6.1.0
+  path_provider: ^2.1.4
   # طبقة أيقونات محلية (المكتبة الأصلية لا تتوافق مع Flutter الحالي)
   phosphor_flutter:
     path: packages/phosphor_flutter

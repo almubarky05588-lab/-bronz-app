@@ -370,6 +370,7 @@ class StoreApi {
     if (c == 'new_customer') return VerifyResult.newCustomer;
     await _b.refreshSession();
     await Push.identify();
+    Push.tagPhone(phone);
     return VerifyResult.authenticated;
   }
 
@@ -390,6 +391,7 @@ class StoreApi {
     });
     await _b.refreshSession();
     await Push.identify();
+    Push.tagPhone(phone);
   }
 
   static Future<void> logout() async {

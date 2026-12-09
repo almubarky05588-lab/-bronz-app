@@ -149,7 +149,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (_isSuccess(url)) return _finish();
     if (!_isCheckoutPage(url)) return; // الغطاء يبقى
     if (_isStore(url)) {
-      await _c.runJavaScript(_cleanJs);
+      await _c.runJavaScript(storePageCleanJs);
       // بيانات الهدية (المستلم ورسالته) تُكتب في ملاحظات الطلب تلقائيًا
       if (Cart.instance.giftNote.isNotEmpty) await _c.runJavaScript(_noteJs(Cart.instance.giftNote));
       await Future.delayed(const Duration(milliseconds: 200));
@@ -287,7 +287,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 ''';
 
   /// تنظيف صفحة الدفع من أي أثر للموقع وإلباسها شكل التطبيق.
-  static const _cleanJs = r'''
+
+}
+
+/// تنظيف صفحات المتجر المفتوحة داخل التطبيق (إخفاء الهيدر والفوتر والواتساب…)
+const storePageCleanJs = r'''
 (function(){
   var css = [
     'header, footer, .store-header, .store-footer, .top-navbar, .navbar, salla-breadcrumb, .breadcrumbs,',
@@ -322,4 +326,3 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 })();
 ''';
-}
