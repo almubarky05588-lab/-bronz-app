@@ -218,7 +218,7 @@ class AppConfig {
         blocks: (m['blocks'] is List ? m['blocks'] as List : const [])
             .whereType<Map>()
             .map(HomeBlock.fromJson)
-            .where((b) => const {'hero', 'banners', 'features', 'circles', 'products', 'installments'}.contains(b.type))
+            .where((b) => const {'hero', 'banners', 'banner', 'features', 'circles', 'products', 'installments'}.contains(b.type))
             .toList(),
         popup: m['popup'] is Map ? PopupConfig.fromJson(m['popup'] as Map) : null,
         brands: (m['brands'] is List ? m['brands'] as List : const [])
