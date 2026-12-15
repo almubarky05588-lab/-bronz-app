@@ -18,8 +18,13 @@ flutter create --org sa.almubarky --project-name bronz_app --platforms=android .
 
 echo "▶ رقم البناء: $BUILD_NUMBER"
 sed -i -E "s/^version: (.*)\+.*/version: \1+$BUILD_NUMBER/" pubspec.yaml
-# الأيقونة والشاشة الافتتاحية لأندرويد أيضًا
+# الأيقونة والشاشة الافتتاحية لأندرويد فقط (ما فيه مجلد ios في بناء أندرويد)
 sed -i -E 's/^(\s*)android: false/\1android: true/' pubspec.yaml
+sed -i -E 's/^(\s*)ios: true/\1ios: false/' pubspec.yaml
+if [ ! -d "$ROOT/ios" ]; then
+  # احتياط: لو مولّد الأيقونات أصرّ على ios نعطيه مجلد فاضي يكتب فيه
+  mkdir -p "$ROOT/ios/Runner/Assets.xcassets/AppIcon.appiconset"
+fi
 
 echo "▶ هوية التطبيق والتوقيع"
 python3 - "$ROOT" "$APP_ID" <<'PY'
