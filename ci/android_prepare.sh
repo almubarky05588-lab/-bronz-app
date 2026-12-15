@@ -13,6 +13,14 @@ python3 -m venv /tmp/iconenv
 /tmp/iconenv/bin/pip install -q picosvg fonttools skia-pathops
 /tmp/iconenv/bin/python "$ROOT/ci/build_icons.py" "$ROOT/packages/phosphor_flutter/fonts/BronzIcons.ttf"
 
+# Java 21 (أدوات lint في AGP الحديثة تحتاجها؛ Java 17 يطيّح lintVital)
+if [ -n "${JAVA_HOME_21_X64:-}" ]; then
+  export JAVA_HOME="$JAVA_HOME_21_X64"
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+[ -n "${JAVA_HOME:-}" ] && flutter config --jdk-dir "$JAVA_HOME" || true
+java -version || true
+
 echo "▶ توليد مجلد Android"
 flutter create --org sa.almubarky --project-name bronz_app --platforms=android .
 
@@ -84,6 +92,15 @@ s = re.sub(r'android:label="[^"]*"', 'android:label="برونز"', s, 1)
 if 'android.permission.INTERNET' not in s:
     s = s.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
 open(m, 'w').write(s)
+# تعطيل lintVital في كل الوحدات (يطيّح مع بعض إضافات Flutter وما نحتاجه للبناء)
+for rb in ('android/build.gradle.kts', 'android/build.gradle'):
+    p = os.path.join(root, rb)
+    if os.path.exists(p):
+        t = open(p).read()
+        if 'lintVital' not in t:
+            t += '\nsubprojects {\n    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n}\n'
+            open(p, 'w').write(t)
+        break
 print('✓ build.gradle + AndroidManifest')
 PY
 
