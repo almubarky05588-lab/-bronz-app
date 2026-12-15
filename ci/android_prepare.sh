@@ -41,9 +41,9 @@ if os.path.exists(kts):
     signing = '''
     signingConfigs {
         create("release") {
-            val props = java.util.Properties()
+            val props = Properties()
             val f = rootProject.file("key.properties")
-            if (f.exists()) props.load(java.io.FileInputStream(f))
+            if (f.exists()) props.load(FileInputStream(f))
             storeFile = rootProject.file(props.getProperty("storeFile", "upload.jks"))
             storePassword = props.getProperty("storePassword", "")
             keyAlias = props.getProperty("keyAlias", "bronz")
@@ -52,6 +52,7 @@ if os.path.exists(kts):
     }
     buildTypes {'''
     s = s.replace('\n    buildTypes {', signing, 1)
+    s = 'import java.util.Properties\nimport java.io.FileInputStream\n\n' + s
     open(kts, 'w').write(s)
 elif os.path.exists(groovy):
     s = open(groovy).read()
