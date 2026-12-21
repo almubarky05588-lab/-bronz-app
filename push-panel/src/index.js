@@ -115,7 +115,7 @@ async function loadConfig(env) {
   const blocks = Array.isArray(c.blocks) ? c.blocks : (c.circles || c.rails ? migrate(c) : DEFAULT_BLOCKS);
   const saleEnd = typeof c.saleEnd === 'string' ? c.saleEnd : DEFAULT_SALE_END;
   const minVersion = typeof c.minVersion === 'string' ? c.minVersion : '';
-  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1, order2: !!c.order2, order3: !!c.order3 };
+  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1, order2: !!c.order2, order3: !!c.order3, order4: !!c.order4 };
 }
 
 // قسم «العيّنات» — يُضاف مرة وحدة أعلى الرئيسية (بعدها يتحكم فيه من اللوحة: نقل/إخفاء/حذف)
@@ -264,11 +264,56 @@ async function matchWebOrder(env, c) {
   return c;
 }
 
+// مرة وحدة: الرئيسية = ترتيب ثيم «رائد» المنشور في الموقع بالضبط
+const RAED_HOME = (() => {
+  const img = (p) => 'https://cdn.files.salla.network/other/320693818/' + p + '-standard.webp';
+  const banner = (image, to, value = '') => ({ type: 'banner', hidden: false, image, link: { to, value: String(value) } });
+  const custom = (title, ids) => ({ type: 'products', hidden: false, source: 'custom', id: 0, links: ids.map(String), title, style: 'rail', limit: ids.length });
+  const cat = (title, id) => ({ type: 'products', hidden: false, source: 'category', id, links: [], title, style: 'rail', limit: 10 });
+  return [
+    banner(img('7998b2d0-293c-446a-84e0-e996700b8073'), 'offers'),
+    banner(img('3c151976-418e-40e0-9a13-2a1df81e192f'), 'best'),
+    custom('الأكثر مبيعا', [1593608017, 729976151, 190662118, 1858893671, 1547345027, 121032217, 654339544, 339473369]),
+    banner(img('5fd8fc08-5dec-4174-a1c8-a0b600992cb6'), 'category', 636667848),
+    custom('عطور رجالية', [430740277, 1043386385, 221789562, 1581922871]),
+    banner(img('448e3bae-1eaf-42ea-b57d-6810a084db49'), 'category', 2011162313),
+    custom('عطور نسائية', [1838402026, 857391950, 1015726123, 216523343]),
+    custom('عطور للجنسين', [2032312357, 590669112, 581352370, 83570566]),
+    cat('العود والبخور', 781738507),
+    cat('عطور بديلة بأسعار مميزة', 138908188),
+    custom('جرّب قبل ما تشتري', [1666543021, 253275055, 1491454632, 542193332]),
+    banner('https://cdn.salla.sa/form-builder/xzDZizy1WfONQ16QvgV2ygriLXJqqQLzTaQuTLw4.png', 'category', 952945814),
+    custom('مستحضرات تجميل', [1554033649, 1729122038, 997064948, 1770119659]),
+    cat('أحمر الشفاه', 1935632650),
+    custom('الماسكرا والرموش', [1717499336, 1631224516, 1483146123, 1996788283]),
+    banner('https://cdn.salla.sa/form-builder/ZwGViJlHnRD9iIZaRtJokHA72xGj7kAO6ZYOd6FA.png', 'category', 1860677013),
+    custom('مستحضرات عناية', [1561935071, 1737154524, 1474080505, 1879800299]),
+    cat('السيروم', 2020370844),
+    custom('العدسات اللاصقة', [395821740, 1454178668, 251230245, 1349399251]),
+    custom('الأعلى تقييماً من عملائنا', [326478855, 1424803201, 75203763, 19703912]),
+    { type: 'products', hidden: false, source: 'latest', id: 0, links: [], title: 'أحدث المنتجات', style: 'rail', limit: 10 },
+    banner(img('c8451507-beb5-4d76-8c1d-aba9c3a3e130'), 'offers'),
+    { type: 'features', hidden: false },
+  ];
+})();
+async function matchRaedTheme(env, c) {
+  if (c.order4) return c;
+  const raw = await env.CONFIG.get('config');
+  let stored = {};
+  try { stored = raw ? JSON.parse(raw) : {}; } catch { stored = {}; }
+  if (stored.order4) { c.order4 = true; return c; }
+  c.blocks = RAED_HOME.map((b) => JSON.parse(JSON.stringify(b)));
+  c.order4 = true;
+  await env.CONFIG.put('config', JSON.stringify({ ...stored, blocks: c.blocks, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, order3: true, order4: true, v: Date.now() }));
+  return c;
+}
+
 async function getConfig(env) {
-  const c = await matchWebOrder(env, await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env))))));
+  const c = await matchRaedTheme(env, await matchWebOrder(env, await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env)))))));
   delete c.banners1;
   delete c.order2;
   delete c.order3;
+  delete c.order4;
   delete c.samples3;
   delete c.samples1;
   delete c.samples2;
@@ -479,7 +524,7 @@ function clean(c) {
   // أقل نسخة مسموحة للتطبيق (مثل 1.0.9) — فاضي = بدون تحديث إجباري
   const mv = str(c.minVersion, 20);
   const minVersion = /^\d+(\.\d+){0,3}$/.test(mv) ? mv : '';
-  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, order3: true };
+  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, order3: true, order4: true };
 }
 
 // ───────── الروابط المختصرة ─────────
