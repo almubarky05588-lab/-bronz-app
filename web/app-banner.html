@@ -1,0 +1,55 @@
+<!-- بطاقة «حمّل التطبيق» لموقع برونز (تنحط في الأكواد المخصصة بسلة) -->
+<script>
+(function () {
+  try {
+    var ua = navigator.userAgent || '';
+    if (!/iPhone|iPod/.test(ua)) return;                         // آيفون فقط
+    if (!/Safari\//.test(ua) && !/CriOS|FxiOS/.test(ua)) return; // داخل تطبيق (WebView)
+    if (window.BronzBridge) return;
+    if (ua.indexOf('OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1') > -1) return; // متصفح تطبيق برونز
+    var K = 'bronzAppBannerClosed';
+    var t = +(localStorage.getItem(K) || 0);
+    if (t && Date.now() - t < 7 * 864e5) return;                 // قفلها: ما ترجع إلا بعد أسبوع
+  } catch (e) { return; }
+
+  var APP = 'https://apps.apple.com/sa/app/id6823190822';
+  var LOGO = 'https://cdn.salla.sa/loEya/Qf22LIqB3gxwVAouW5lDDFUhdXy2J9gQlo1nT8HM.jpg';
+
+  function show() {
+    if (document.getElementById('bronz-app-banner')) return;
+    var css = document.createElement('style');
+    css.textContent =
+      '#bronz-app-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;direction:rtl;' +
+      'background:#fff;color:#111;border:1px solid #e6e6e6;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.14);' +
+      'display:flex;align-items:center;gap:12px;padding:14px 14px 14px 12px;font-family:inherit;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}' +
+      '#bronz-app-banner.on{transform:none}' +
+      '#bronz-app-banner img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;border:1px solid #eee}' +
+      '#bronz-app-banner .b-t{flex:1;min-width:0}' +
+      '#bronz-app-banner .b-h{font-size:15px;font-weight:700;margin:0 0 3px;color:#000}' +
+      '#bronz-app-banner .b-p{font-size:12.5px;line-height:1.5;margin:0;color:#666}' +
+      '#bronz-app-banner .b-go{flex:none;background:#000;color:#fff!important;text-decoration:none;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap}' +
+      '#bronz-app-banner .b-x{position:absolute;top:-10px;left:-6px;width:26px;height:26px;border-radius:50%;background:#000;color:#fff;border:2px solid #fff;' +
+      'font-size:14px;line-height:22px;text-align:center;cursor:pointer;padding:0}';
+    document.head.appendChild(css);
+
+    var d = document.createElement('div');
+    d.id = 'bronz-app-banner';
+    d.innerHTML =
+      '<img src="' + LOGO + '" alt="برونز">' +
+      '<div class="b-t"><p class="b-h">تسوّق بسهولة في التطبيق</p>' +
+      '<p class="b-p">حمّل تطبيق برونز وتابع طلباتك وعروضك أول بأول</p></div>' +
+      '<a class="b-go" href="' + APP + '" target="_blank" rel="noopener">حمّله الآن</a>' +
+      '<button class="b-x" aria-label="إغلاق">✕</button>';
+    document.body.appendChild(d);
+    d.querySelector('.b-x').onclick = function () {
+      try { localStorage.setItem('bronzAppBannerClosed', String(Date.now())); } catch (e) {}
+      d.classList.remove('on');
+      setTimeout(function () { d.remove(); }, 500);
+    };
+    setTimeout(function () { d.classList.add('on'); }, 50);
+  }
+
+  if (document.readyState === 'complete') setTimeout(show, 2500);
+  else window.addEventListener('load', function () { setTimeout(show, 2500); });
+})();
+</script>
