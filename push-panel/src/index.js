@@ -115,7 +115,7 @@ async function loadConfig(env) {
   const blocks = Array.isArray(c.blocks) ? c.blocks : (c.circles || c.rails ? migrate(c) : DEFAULT_BLOCKS);
   const saleEnd = typeof c.saleEnd === 'string' ? c.saleEnd : DEFAULT_SALE_END;
   const minVersion = typeof c.minVersion === 'string' ? c.minVersion : '';
-  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1, order2: !!c.order2, order3: !!c.order3, order4: !!c.order4, order5: !!c.order5 };
+  return { v: c.v || 0, blocks, popup: { ...DEFAULT_POPUP, ...(c.popup || {}) }, saleEnd, minVersion, samples1: !!c.samples1, samples2: !!c.samples2, samples3: !!c.samples3, banners1: !!c.banners1, order2: !!c.order2, order3: !!c.order3, order4: !!c.order4, order5: !!c.order5, order6: !!c.order6 };
 }
 
 // قسم «العيّنات» — يُضاف مرة وحدة أعلى الرئيسية (بعدها يتحكم فيه من اللوحة: نقل/إخفاء/حذف)
@@ -325,13 +325,31 @@ async function payBannerTop(env, c) {
   return c;
 }
 
+// مرة وحدة: نرجّع بانر «ادفع» مكانه تحت (بعد أحدث المنتجات) مثل الموقع — مع بقاء نسخته فوق
+async function payBannerBottom(env, c) {
+  if (c.order6) return c;
+  const raw = await env.CONFIG.get('config');
+  let stored = {};
+  try { stored = raw ? JSON.parse(raw) : {}; } catch { stored = {}; }
+  if (stored.order6) { c.order6 = true; return c; }
+  const pay = { type: 'banner', hidden: false, image: 'https://cdn.files.salla.network/other/320693818/c8451507-beb5-4d76-8c1d-aba9c3a3e130-standard.webp', link: { to: 'offers', value: '' } };
+  const li = c.blocks.findIndex((b) => b.type === 'products' && b.source === 'latest');
+  const fi = c.blocks.findIndex((b) => b.type === 'features');
+  const at = li >= 0 ? li + 1 : fi >= 0 ? fi : c.blocks.length;
+  c.blocks.splice(at, 0, pay);
+  c.order6 = true;
+  await env.CONFIG.put('config', JSON.stringify({ ...stored, blocks: c.blocks, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, order3: true, order4: true, order5: true, order6: true, v: Date.now() }));
+  return c;
+}
+
 async function getConfig(env) {
-  const c = await payBannerTop(env, await matchRaedTheme(env, await matchWebOrder(env, await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env))))))));
+  const c = await payBannerBottom(env, await payBannerTop(env, await matchRaedTheme(env, await matchWebOrder(env, await reorderSections(env, await addStoreBanners(env, await dropBottomSamples(env, await ensureSamplesBlock(env, await loadConfig(env)))))))));
   delete c.banners1;
   delete c.order2;
   delete c.order3;
   delete c.order4;
   delete c.order5;
+  delete c.order6;
   delete c.samples3;
   delete c.samples1;
   delete c.samples2;
@@ -542,7 +560,7 @@ function clean(c) {
   // أقل نسخة مسموحة للتطبيق (مثل 1.0.9) — فاضي = بدون تحديث إجباري
   const mv = str(c.minVersion, 20);
   const minVersion = /^\d+(\.\d+){0,3}$/.test(mv) ? mv : '';
-  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, order3: true, order4: true, order5: true };
+  return { v: Date.now(), blocks, popup, saleEnd, minVersion, samples1: true, samples2: true, samples3: true, banners1: true, order2: true, order3: true, order4: true, order5: true, order6: true };
 }
 
 // ───────── الروابط المختصرة ─────────
