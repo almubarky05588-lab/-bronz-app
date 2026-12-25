@@ -123,18 +123,14 @@ class _AccountScreenState extends State<AccountScreen> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF111111), Color(0xFF3A2E22)],
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                    ),
+                    color: BronzColors.soft,
                   ),
                   child: Row(
                     children: [
                       Container(
                         width: 52,
                         height: 52,
-                        decoration: const BoxDecoration(color: Color(0x22FFFFFF), shape: BoxShape.circle),
+                        decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
                         child: Icon(PhosphorIcons.user(), color: Colors.white, size: 26),
                       ),
                       const SizedBox(width: 14),
@@ -146,12 +142,12 @@ class _AccountScreenState extends State<AccountScreen> {
                               logged
                                   ? (first.isEmpty ? 'أهلًا بك' : 'أهلًا $first')
                                   : 'أهلًا بك في برونز',
-                              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                              style: const TextStyle(color: BronzColors.ink, fontSize: 17, fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               logged ? 'حسابك مسجّل — طلباتك صارت أسرع' : 'سجّل دخولك برقم جوالك',
-                              style: const TextStyle(color: BronzColors.goldSoft, fontSize: 13),
+                              style: const TextStyle(color: BronzColors.muted, fontSize: 13),
                             ),
                           ],
                         ),
@@ -162,14 +158,15 @@ class _AccountScreenState extends State<AccountScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                             decoration: BoxDecoration(
-                              color: logged ? const Color(0x22FFFFFF) : Colors.white,
+                              color: logged ? Colors.white : BronzColors.ink,
                               borderRadius: BorderRadius.circular(20),
+                              border: logged ? Border.all(color: BronzColors.line, width: 1.5) : null,
                             ),
                             child: Text(
                               logged ? 'خروج' : 'دخول',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
-                                color: logged ? Colors.white : BronzColors.ink,
+                                color: logged ? BronzColors.ink : Colors.white,
                               ),
                             ),
                           ),

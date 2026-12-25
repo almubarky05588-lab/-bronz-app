@@ -171,16 +171,16 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(BronzRadius.hero),
-          gradient: const LinearGradient(colors: [Color(0xFF0B0B0B), Color(0xFF2A2A28)]),
+          color: BronzColors.soft,
         ),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('اربح مع برونز 💰', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+            Text('اربح مع برونز 💰', style: TextStyle(color: BronzColors.ink, fontSize: 22, fontWeight: FontWeight.w800)),
             SizedBox(height: 8),
             Text(
               'احصل على كوبون خاص باسمك، وكل ما أحد اشترى فيه تاخذ عمولة من قيمة طلبه.',
-              style: TextStyle(color: BronzColors.goldSoft, fontSize: 14.5, height: 1.6),
+              style: TextStyle(color: BronzColors.muted, fontSize: 14.5, height: 1.6),
             ),
           ],
         ),
@@ -189,8 +189,9 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
   Widget _explain() => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: BronzColors.soft,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(BronzRadius.card),
+          border: Border.all(color: BronzColors.line, width: 1.5),
         ),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
