@@ -18,3 +18,16 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings lib > /tmp/a.txt 2>&1; echo "exit $?" >> /tmp/a.txt
           mkdir /tmp/o && cd /tmp/o && git init -q && cp /tmp/a.txt analyze.txt && echo "$GITHUB_SHA" > sha && git add . && git -c user.name=ci -c user.email=ci@local commit -qm out
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ci-analyze
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          set +e
+          bash ci/preview_shots.sh > /tmp/build.log 2>&1
+          mkdir -p /tmp/o; tail -60 /tmp/build.log > /tmp/o/build.txt
+          cd /tmp/o && git init -q && echo "$GITHUB_SHA" > sha && git add . && git -c user.name=ci -c user.email=ci@local commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ci-shots

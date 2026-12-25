@@ -391,7 +391,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 ? Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Colors.white,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Row(

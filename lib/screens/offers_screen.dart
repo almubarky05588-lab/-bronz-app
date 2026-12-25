@@ -43,7 +43,7 @@ class _OffersScreenState extends State<OffersScreen> {
   void _more(String title, double max, List<int> cats) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ProductListScreen(
           title: title,
-          loader: (p) async => p > 1 ? const <Product>[] : _under(max, cats, 60),
+          loader: (p) => p > 1 ? Future.value(const <Product>[]) : _under(max, cats, 60),
         ),
       ));
 
