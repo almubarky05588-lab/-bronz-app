@@ -68,7 +68,7 @@ class ProductCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
+                    if (p.brand.isNotEmpty) SizedBox(
                       height: 17,
                       child: Text(
                         p.brand.toUpperCase(),

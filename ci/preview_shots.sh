@@ -15,5 +15,5 @@ sleep 5
 DATA=$(xcrun simctl get_app_container "$UDID" sa.almubarky.bronz data); mkdir -p "$DATA/tmp" /tmp/o
 shot(){ xcrun simctl io "$UDID" screenshot /tmp/s.png >/dev/null; sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out "/tmp/o/$1.jpg" >/dev/null; }
 sleep 85; shot 00
-for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do echo $((10#$i)) > "$DATA/tmp/bronz_step"; sleep 17; [ $i = 02 ] && sleep 12; shot $i; done
+for i in 01 02 03 04 05 06 07 08 09 10 11 12; do echo $((10#$i)) > "$DATA/tmp/bronz_step"; sleep 17; [ $i = 02 ] && sleep 12; shot $i; done
 grep -vE "^\s*$" /tmp/app.log | grep -iE "exception|overflow|error|RenderFlex|dart:" | sort | uniq -c | head -80 > /tmp/o/log.txt

@@ -382,7 +382,7 @@ class HomeScreen extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final top = MediaQuery.paddingOf(context).top;
     final scale = size.width / 390;
-    final imageH = 490.0 * scale + (top - 47).clamp(0, 30);
+    final imageH = 498.0 * scale + (top - 47).clamp(0, 30);
     return Scaffold(
       body: HeroPage(
         heroHeight: imageH - 40,
@@ -497,7 +497,7 @@ class _Hero extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Pressable(
                       scale: 0.98,
                       onTap: () => Navigator.of(context)
@@ -519,10 +519,10 @@ class _Hero extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     const Text(
                       'عطور تليق بليلتك',
-                      style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: Colors.white, fontSize: 22, height: 1.4, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),

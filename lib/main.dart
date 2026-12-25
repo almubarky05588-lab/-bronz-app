@@ -51,7 +51,11 @@ class BronzApp extends StatelessWidget {
       builder: (context, child) => Stack(
         children: [
           const Positioned(left: 0, top: 0, width: 400, height: 860, child: StoreBridgeHost()),
-          if (child != null) Positioned.fill(child: child),
+          // شريط الحالة أسود افتراضيًا — الواجهات التصويرية تقلبه أبيض بنفسها
+          if (child != null)
+            Positioned.fill(
+              child: AnnotatedRegion<SystemUiOverlayStyle>(value: SystemUiOverlayStyle.dark, child: child),
+            ),
         ],
       ),
       home: const _Launch(),

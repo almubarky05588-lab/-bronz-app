@@ -16,6 +16,7 @@ class GiftSheet extends StatefulWidget {
   static Future<void> show(BuildContext context) => showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         backgroundColor: Colors.transparent,
         builder: (_) => const GiftSheet(),
       );
