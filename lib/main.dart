@@ -159,7 +159,7 @@ class _LaunchState extends State<_Launch> with WidgetsBindingObserver {
         Positioned.fill(
           child: ColoredBox(
             color: BronzColors.bg,
-            child: (!kScreenshots || _storeReady) ? const Shell() : const SizedBox.shrink(),
+            child: (!kScreenshots || _storeReady) ? const Shell() : const _Diag(),
           ),
         ),
         if (!_removeSplash)
@@ -177,4 +177,37 @@ class _LaunchState extends State<_Launch> with WidgetsBindingObserver {
       ],
     );
   }
+}
+
+class _Diag extends StatefulWidget {
+  const _Diag();
+  @override
+  State<_Diag> createState() => _DiagState();
+}
+
+class _DiagState extends State<_Diag> {
+  String t = '...';
+  Timer? _t;
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(seconds: 5), (_) async {
+      try {
+        final r = await StoreBridge.instance.controller.runJavaScriptReturningResult(
+            "location.href+' | '+document.title+' | '+document.readyState+' | salla='+(typeof salla)+' | '+(document.body?document.body.innerText.slice(0,600):'nobody')");
+        if (mounted) setState(() => t = '$r');
+      } catch (e) {
+        if (mounted) setState(() => t = 'ERR $e');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(20, 80, 20, 20), child: Text(t, style: const TextStyle(fontSize: 13, color: Colors.black)));
 }
