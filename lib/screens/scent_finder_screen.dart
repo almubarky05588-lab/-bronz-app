@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../core/catalog.dart';
 import '../core/product.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
 import '../widgets/product_grid.dart';
-import '../widgets/brand_icons.dart';
+import '../widgets/motion.dart';
+import '../widgets/product_rail.dart';
+import '../widgets/v3.dart';
 import 'category_screen.dart';
 
 /// «دليل العطور»: اختر لمين (رجالي / نسائي / للجنسين) ونوع الرائحة.
@@ -18,7 +20,7 @@ class ScentFinderScreen extends StatefulWidget {
 
 class _Opt {
   final String label;
-  final String icon; // أيقونة SVG (للروائح) — فاضية للجنس
+  final String icon; // صورة الرائحة (assets/v3) — فاضية للجنس
   final List<String> terms; // كلمات البحث في المتجر
   final int? category;
   final String desc; // وصف قصير فوق النتائج
@@ -37,13 +39,13 @@ class _ScentFinderScreenState extends State<ScentFinderScreen> {
   ];
 
   static const _scents = <_Opt>[
-    _Opt('كل الروائح', BrandIcons.scentAll),
-    _Opt('عودي', BrandIcons.scentOud, terms: ['عود', 'oud'], desc: 'بلمسة عودية'),
-    _Opt('زهري', BrandIcons.scentFloral, terms: ['ورد', 'زهر', 'ياسمين', 'rose'], desc: 'بلمسة زهرية'),
-    _Opt('حلو وفانيلا', BrandIcons.scentSweet, terms: ['فانيلا', 'vanilla', 'حلو', 'كراميل'], desc: 'بلمسة حلوة وفانيلا'),
-    _Opt('مسك', BrandIcons.scentMusk, terms: ['مسك', 'musk'], desc: 'بلمسة مسك'),
-    _Opt('فريش', BrandIcons.scentFresh, terms: ['فريش', 'منعش', 'حمضي', 'ليمون', 'بحري', 'fresh'], desc: 'بلمسة فريش ومنعشة'),
-    _Opt('خشبي', BrandIcons.scentWoody, terms: ['خشب', 'صندل', 'عنبر', 'amber', 'wood'], desc: 'بلمسة خشبية وعنبرية'),
+    _Opt('كل الروائح', ''),
+    _Opt('عودي', 'scent_oud', terms: ['عود', 'oud'], desc: 'بلمسة عودية'),
+    _Opt('زهري', 'scent_floral', terms: ['ورد', 'زهر', 'ياسمين', 'rose'], desc: 'بلمسة زهرية'),
+    _Opt('حلو وفانيلا', 'scent_sweet', terms: ['فانيلا', 'vanilla', 'حلو', 'كراميل'], desc: 'بلمسة حلوة وفانيلا'),
+    _Opt('مسك', 'scent_musk', terms: ['مسك', 'musk'], desc: 'بلمسة مسك'),
+    _Opt('فريش', 'scent_fresh', terms: ['فريش', 'منعش', 'حمضي', 'ليمون', 'بحري', 'fresh'], desc: 'بلمسة فريش ومنعشة'),
+    _Opt('خشبي', 'scent_woody', terms: ['خشب', 'صندل', 'عنبر', 'amber', 'wood'], desc: 'بلمسة خشبية وعنبرية'),
   ];
 
   int _g = 0, _s = 0;
@@ -110,104 +112,80 @@ class _ScentFinderScreenState extends State<ScentFinderScreen> {
     return page > 1 ? Future.value(const <Product>[]) : _byScent(s, g.category);
   }
 
-  /// شريط «لمين العطر؟»
-  Widget _segment() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0xFFF3F1EC), borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        children: [
-          for (var i = 0; i < _genders.length; i++)
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() => _g = i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOut,
-                  height: 40,
-                  alignment: Alignment.center,
+  /// مربعات «لمين العطر؟» — الضغط على المختار يرجّع الكل.
+  Widget _genderTiles() {
+    void pick(int i) => setState(() => _g = _g == i ? 0 : i);
+    return SquareRow(
+      imageHeight: 104,
+      selected: _g == 0 ? null : const {2: 0, 1: 1, 3: 2}[_g],
+      items: [
+        SquareItem('s_women', 'نسائي', () => pick(2)),
+        SquareItem('s_men', 'رجالي', () => pick(1)),
+        SquareItem('s_unisex', 'للجنسين', () => pick(3)),
+      ],
+    );
+  }
+
+  /// صور الروائح — الضغط على المختارة يرجّع كل الروائح.
+  Widget _scentTiles() {
+    Widget tile(int i) {
+      final on = i == _s;
+      return Expanded(
+        child: Pressable(
+          onTap: () => setState(() => _s = on ? 0 : i),
+          child: Container(
+            height: 104,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(BronzRadius.tile)),
+            foregroundDecoration: on
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(BronzRadius.tile),
+                    border: Border.all(color: BronzColors.ink, width: 3),
+                  )
+                : null,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset('assets/v3/${_scents[i].icon}.jpg', fit: BoxFit.cover),
+                const DecoratedBox(
                   decoration: BoxDecoration(
-                    color: i == _g ? BronzColors.ink : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: i == _g
-                        ? const [BoxShadow(color: Color(0x26000000), blurRadius: 12, offset: Offset(0, 4))]
-                        : null,
-                  ),
-                  child: Text(
-                    _genders[i].label,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: i == _g ? Colors.white : const Color(0xFF6E6A63),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0xB3000000)],
+                      stops: [0.35, 1],
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// مربعات الروائح
-  Widget _scentTiles() {
-    return SizedBox(
-      height: 104,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: _scents.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final on = i == _s;
-          return GestureDetector(
-            onTap: () => setState(() => _s = i),
-            child: SizedBox(
-              width: 74,
-              child: Column(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 74,
-                    height: 74,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: on ? const Color(0xFFFBF4E6) : const Color(0xFFF7F5F0),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: on ? const Color(0xFFC9A35A) : Colors.transparent, width: 1.6),
-                    ),
-                    child: AnimatedScale(
-                      scale: on ? 1.08 : 1,
-                      duration: const Duration(milliseconds: 200),
-                      child: BIcon(_scents[i].icon, size: 36),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
+                PositionedDirectional(
+                  start: 10,
+                  bottom: 7,
+                  child: Text(
                     _scents[i].label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: on ? BronzColors.ink : const Color(0xFF4A4741),
-                    ),
+                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
-      ),
+          ),
+        ),
+      );
+    }
+
+    Widget row(int from) => Row(
+          children: [
+            tile(from),
+            const SizedBox(width: 10),
+            tile(from + 1),
+            const SizedBox(width: 10),
+            tile(from + 2),
+          ],
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(children: [row(1), const SizedBox(height: 10), row(4)]),
     );
   }
-
-  Widget _label(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-        child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF8A867E))),
-      );
 
   String get _desc {
     final g = _genders[_g].desc, s = _scents[_s].desc;
@@ -223,25 +201,22 @@ class _ScentFinderScreenState extends State<ScentFinderScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const BronzHeader(title: 'دليل العطور'),
-            _label('العطر لمين؟'),
-            _segment(),
-            _label('وش الرائحة اللي تحبها؟'),
-            _scentTiles(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Text(
-                  _desc,
-                  key: ValueKey(_desc),
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF8A867E)),
-                ),
-              ),
-            ),
             Expanded(
               child: ProductGrid(
                 key: ValueKey('$_g-$_s'),
                 loader: _load,
+                header: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SectionHeader(title: 'العطر لمين؟'),
+                    _genderTiles(),
+                    const SizedBox(height: 14),
+                    const SectionHeader(title: 'وش الرائحة اللي تحبها؟'),
+                    _scentTiles(),
+                    const SizedBox(height: 14),
+                    SectionHeader(title: _desc),
+                  ],
+                ),
               ),
             ),
           ],
@@ -251,7 +226,7 @@ class _ScentFinderScreenState extends State<ScentFinderScreen> {
   }
 }
 
-/// بطاقة الدخول لدليل العطور (في الأقسام والبحث).
+/// بطاقة الدخول لدليل العطور (في الأقسام والبحث): صور الروائح + العنوان.
 class ScentFinderCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   const ScentFinderCard({super.key, this.margin = EdgeInsets.zero});
@@ -260,104 +235,33 @@ class ScentFinderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: margin,
-      child: GestureDetector(
+      child: Pressable(
+        scale: 0.98,
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScentFinderScreen())),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF1C1A17), Color(0xFF3A3123)]),
-            borderRadius: BorderRadius.circular(20),
-          ),
+          height: 104,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(BronzRadius.card)),
           child: Row(
             children: [
-              Container(
-                width: 50,
-                height: 50,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0x24C9A35A),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const BIcon(BrandIcons.bottleGold, size: 32),
-              ),
-              const SizedBox(width: 14),
               const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('دليل العطور',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
-                    SizedBox(height: 2),
-                    Text('اختر عطرك حسب الرائحة',
-                        style: TextStyle(color: Color(0xFFD9C7A0), fontSize: 12.5)),
-                  ],
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: 18, end: 8),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('محتار وش تختار؟', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 3),
+                      Text('اختر الرائحة ونطلع لك عطرك', style: TextStyle(fontSize: 12.5, color: BronzColors.muted)),
+                    ],
+                  ),
                 ),
               ),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: const BoxDecoration(color: Color(0xFFC9A35A), shape: BoxShape.circle),
-                child: const Icon(Icons.chevron_left_rounded, color: BronzColors.ink, size: 24),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// بطاقة «العيّنات» — جرّب قبل ما تشتري.
-class SamplesCard extends StatelessWidget {
-  final EdgeInsetsGeometry margin;
-  const SamplesCard({super.key, this.margin = EdgeInsets.zero});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: margin,
-      child: GestureDetector(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => ProductListScreen(
-            title: 'العيّنات',
-            loader: (p) => StoreApi.byIds(sampleProductIds, page: p),
-          ),
-        )),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFBF4E6),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x55C9A35A)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                child: const BIcon(BrandIcons.vial, size: 32),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('العيّنات',
-                        style: TextStyle(color: BronzColors.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-                    SizedBox(height: 2),
-                    Text('جرّب قبل ما تشتري — عيّنة 5 مل بـ 25 ريال',
-                        style: TextStyle(color: Color(0xFF8A7650), fontSize: 12.5)),
-                  ],
-                ),
-              ),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
-                child: const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 24),
-              ),
+              for (final n in const ['scent_oud', 'scent_floral', 'scent_fresh']) ...[
+                Image.asset('assets/v3/$n.jpg', width: 45, height: 104, fit: BoxFit.cover),
+                if (n != 'scent_fresh') const SizedBox(width: 2),
+              ],
             ],
           ),
         ),

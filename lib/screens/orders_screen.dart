@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,13 +12,12 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'login_screen.dart';
 
-const _green = Color(0xFF2E7D32);
+const _green = Color(0xFF1B7F3B);
 
 Color _statusColor(StoreOrder o) {
   if (o.cancelled) return BronzColors.sale;
   if (o.stage == 3) return _green;
-  if (o.stage == 2) return BronzColors.gold;
-  return BronzColors.ink;
+    return BronzColors.ink;
 }
 
 class _StatusPill extends StatelessWidget {
@@ -50,7 +50,9 @@ class _StatusPill extends StatelessWidget {
 // ───────── قائمة الطلبات ─────────
 
 class OrdersScreen extends StatefulWidget {
-  const OrdersScreen({super.key});
+  /// تصفية بالمرحلة (1 تجهيز · 2 توصيل · 3 تم) — null = الكل
+  final int? stage;
+  const OrdersScreen({super.key, this.stage});
 
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
@@ -62,7 +64,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
   /// null = العميل غير مسجّل
   Future<List<StoreOrder>?> _load() async {
     if (!await StoreApi.isLoggedIn()) return null;
-    return OrdersApi.list();
+    final all = await OrdersApi.list();
+    final st = widget.stage;
+    if (st == null) return all;
+    return all.where((o) => !o.cancelled && (st == 1 ? o.stage <= 1 : o.stage == st)).toList();
   }
 
   void _reload() => setState(() => _future = _load());
@@ -70,7 +75,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('طلباتي')),
+      appBar: AppBar(
+        title: Text(const {1: 'قيد التجهيز', 2: 'جاري التوصيل', 3: 'تم التوصيل'}[widget.stage] ?? 'طلباتي'),
+      ),
       body: FutureBuilder<List<StoreOrder>?>(
         future: _future,
         builder: (context, s) {
@@ -91,7 +98,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             });
           }
           if (list.isEmpty) {
-            return const EmptyView(icon: Icons.receipt_long_outlined, message: 'ما عندك طلبات للحين');
+            return const EmptyView(icon: Ph.receipt, message: 'ما فيه طلبات هنا للحين');
           }
           return RefreshIndicator(
             color: BronzColors.ink,
@@ -135,8 +142,8 @@ class _LoginPrompt extends StatelessWidget {
             Container(
               width: 84,
               height: 84,
-              decoration: const BoxDecoration(color: BronzColors.soft, shape: BoxShape.circle),
-              child: const Icon(Icons.receipt_long_outlined, size: 36, color: BronzColors.ink),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: const Icon(Ph.receipt, size: 36, color: BronzColors.ink),
             ),
             const SizedBox(height: 16),
             const Text('سجّل دخولك عشان تشوف طلباتك', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -169,9 +176,7 @@ class _OrderCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: BronzColors.line),
-          boxShadow: const [BoxShadow(color: Color(0x0A000000), blurRadius: 14, offset: Offset(0, 6))],
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,18 +320,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Future<void> _open(String url) async {
     final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok && mounted) showBronzToast(context, 'تعذّر فتح الرابط', icon: Icons.info_outline_rounded);
+    if (!ok && mounted) showBronzToast(context, 'تعذّر فتح الرابط', icon: Ph.info);
   }
 
   void _copy() {
     Clipboard.setData(ClipboardData(text: _o.number));
-    showBronzToast(context, 'تم نسخ رقم الطلب', icon: Icons.copy_rounded);
+    showBronzToast(context, 'تم نسخ رقم الطلب', icon: Ph.copy);
   }
 
   BoxDecoration get _card => BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: BronzColors.line),
+        borderRadius: BorderRadius.circular(18),
       );
 
   @override
@@ -343,11 +347,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF111111), Color(0xFF3A2E22)],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                ),
+                color: BronzColors.ink,
+                image: const DecorationImage(image: AssetImage('assets/v3/satin.jpg'), fit: BoxFit.cover),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,7 +366,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                           width: 32,
                           height: 32,
                           decoration: const BoxDecoration(color: Color(0x22FFFFFF), shape: BoxShape.circle),
-                          child: const Icon(Icons.copy_rounded, size: 16, color: Colors.white),
+                          child: const Icon(Ph.copy, size: 16, color: Colors.white),
                         ),
                       ),
                       const Spacer(),
@@ -390,12 +391,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 ? Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFBEDEC),
+                      color: const Colors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.cancel_outlined, color: BronzColors.sale),
+                        Icon(Ph.xCircle, color: BronzColors.sale),
                         SizedBox(width: 10),
                         Expanded(
                           child: Text('تم إلغاء هذا الطلب',
@@ -415,30 +416,30 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         _Step(
                           index: 0,
                           stage: o.stage,
-                          icon: Icons.receipt_long_outlined,
+                          icon: Ph.receipt,
                           title: 'تم استلام الطلب',
                           sub: 'وصلنا طلبك وجاري مراجعته',
                         ),
                         _Step(
                           index: 1,
                           stage: o.stage,
-                          icon: Icons.inventory_2_outlined,
+                          icon: Ph.package,
                           title: 'قيد التجهيز',
                           sub: 'نجهّز منتجاتك ونغلّفها بعناية',
                         ),
                         _Step(
                           index: 2,
                           stage: o.stage,
-                          icon: Icons.local_shipping_outlined,
+                          icon: Ph.truck,
                           title: 'جاري التوصيل',
                           sub: 'طلبك في الطريق إليك',
                         ),
                         _Step(
                           index: 3,
                           stage: o.stage,
-                          icon: Icons.check_circle_outline_rounded,
+                          icon: Ph.checkCircle,
                           title: 'تم التوصيل',
-                          sub: 'بالعافية عليك ✨',
+                          sub: 'بالعافية عليك',
                           last: true,
                         ),
                       ],
@@ -452,7 +453,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.local_shipping_outlined, size: 20),
+                  Icon(Ph.truck, size: 20),
                   SizedBox(width: 8),
                   Text('تتبّع الشحنة'),
                 ],
@@ -472,7 +473,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.receipt_outlined, size: 20, color: BronzColors.gold),
+                      const Icon(Ph.receipt, size: 20, color: BronzColors.gold),
                       const SizedBox(width: 8),
                       const Text('الفاتورة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                       const Spacer(),
@@ -502,8 +503,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     _Row('الإجمالي', formatPrice(o.total!), bold: true),
                   ],
                   if (o.payment.isNotEmpty || o.address != null) const Divider(height: 24, color: BronzColors.line),
-                  if (o.payment.isNotEmpty) _Info(Icons.credit_card_rounded, 'طريقة الدفع', o.payment),
-                  if (o.address != null) _Info(Icons.location_on_outlined, 'عنوان التوصيل', o.address!),
+                  if (o.payment.isNotEmpty) _Info(Ph.creditCard, 'طريقة الدفع', o.payment),
+                  if (o.address != null) _Info(Ph.mapPin, 'عنوان التوصيل', o.address!),
                 ],
               ),
             ),
@@ -523,11 +524,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 decoration: _card,
                 child: const Row(
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Color(0xFF25D366),
-                      child: Icon(Icons.chat_rounded, color: Colors.white, size: 20),
-                    ),
+                    Icon(Ph.whatsappLogo, color: BronzColors.ink, size: 26),
                     SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -540,7 +537,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         ],
                       ),
                     ),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 15, color: BronzColors.muted),
+                    Icon(Ph.caretLeft, size: 15, color: BronzColors.muted),
                   ],
                 ),
               ),
@@ -685,7 +682,7 @@ class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixi
                 height: 36 + 18 * v,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: BronzColors.gold.withAlpha(((1 - v) * 90).round()),
+                  color: BronzColors.ink.withAlpha(((1 - v) * 90).round()),
                 ),
               );
             },
@@ -693,7 +690,7 @@ class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixi
           Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(color: BronzColors.gold, shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
             child: Icon(widget.icon, size: 18, color: Colors.white),
           ),
         ],

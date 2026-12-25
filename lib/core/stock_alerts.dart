@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'notify_prefs.dart';
 import 'push.dart';
 
 /// «أبلغني عند التوفّر»: يسجّل الجوال عند «لوحة برونز»،
@@ -24,6 +25,7 @@ class StockAlerts {
 
   /// يرجع null لو تم، أو رسالة توضح المشكلة.
   static Future<String?> watch(int id, String name) async {
+    if (!NotifyPrefs.stock.value) await NotifyPrefs.set(NotifyPrefs.stock, true); // طلب التنبيه بنفسه
     await Push.askPermission();
     String? sub;
     try {

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -131,11 +132,11 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
 
   void _copy() {
     Clipboard.setData(ClipboardData(text: _code));
-    showBronzToast(context, 'تم نسخ الكوبون', icon: Icons.check_rounded);
+    showBronzToast(context, 'تم نسخ الكوبون', icon: Ph.check);
   }
 
   void _share() {
-    final msg = 'تسوّق عطورك ومكياجك الأصلي من برونز 🖤\nاستخدم كوبوني $_code عند الدفع\nhttps://bronz-sa.com';
+    final msg = 'تسوّق عطورك ومكياجك الأصلي من برونز\nاستخدم كوبوني $_code عند الدفع\nhttps://bronz-sa.com';
     launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(msg)}'), mode: LaunchMode.externalApplication);
   }
 
@@ -171,12 +172,12 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(BronzRadius.hero),
-          color: BronzColors.soft,
+          color: Colors.white,
         ),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('اربح مع برونز 💰', style: TextStyle(color: BronzColors.ink, fontSize: 22, fontWeight: FontWeight.w800)),
+            Text('اربح مع برونز', style: TextStyle(color: BronzColors.ink, fontSize: 22, fontWeight: FontWeight.w800)),
             SizedBox(height: 8),
             Text(
               'احصل على كوبون خاص باسمك، وكل ما أحد اشترى فيه تاخذ عمولة من قيمة طلبه.',
@@ -191,7 +192,6 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(BronzRadius.card),
-          border: Border.all(color: BronzColors.line, width: 1.5),
         ),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,7 +208,7 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
   Widget _body() {
     if (_guest) {
       return _card(
-        icon: Icons.person_outline_rounded,
+        icon: Ph.user,
         title: 'سجّل دخولك أول',
         text: 'عشان نجهّز كوبون باسمك، لازم تكون مسجّل دخول.',
         button: 'تسجيل الدخول',
@@ -220,15 +220,15 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
     switch (_status) {
       case 'pending':
         return _card(
-          icon: Icons.hourglass_top_rounded,
-          title: 'جاري تحضير بياناتك ⏳',
+          icon: Ph.hourglassMedium,
+          title: 'جاري تحضير بياناتك',
           text: 'استلمنا طلبك، ونجهّز كوبونك ورابط لوحة المسوّق. بيوصلك إشعار أول ما يجهز.',
         );
       case 'ready':
         return _ready();
       case 'rejected':
         return _card(
-          icon: Icons.info_outline_rounded,
+          icon: Ph.info,
           title: 'ما تمت الموافقة على طلبك حاليًا',
           text: 'تقدر تطلب مرة ثانية لاحقًا.',
           button: 'اطلب مرة ثانية',
@@ -236,7 +236,7 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
         );
       default:
         return _card(
-          icon: Icons.local_offer_outlined,
+          icon: Ph.tag,
           title: 'كوبونك الخاص',
           text: 'اطلب كوبونك الحين، ونجهّزه لك خلال ٢٤ ساعة.',
           button: _sending ? 'جاري الإرسال…' : 'اطلب كوبون التسويق',
@@ -250,12 +250,11 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(BronzRadius.card),
-          border: Border.all(color: BronzColors.line, width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('كوبونك جاهز 🎉',
+            const Text('كوبونك جاهز',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
             Container(
@@ -275,14 +274,14 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: _btn('نسخ', Icons.copy_rounded, _copy, dark: false)),
+                Expanded(child: _btn('نسخ', Ph.copy, _copy, dark: false)),
                 const SizedBox(width: 10),
-                Expanded(child: _btn('مشاركة', Icons.ios_share_rounded, _share, dark: false)),
+                Expanded(child: _btn('مشاركة', Ph.export, _share, dark: false)),
               ],
             ),
             if (_link.isNotEmpty) ...[
               const SizedBox(height: 10),
-              _btn('لوحة المسوّق', Icons.bar_chart_rounded, _openPanel),
+              _btn('لوحة المسوّق', Ph.chartBar, _openPanel),
               const SizedBox(height: 8),
               const Text(
                 'من لوحة المسوّق تشوف الطلبات اللي جت بكوبونك وعمولتك.',
@@ -330,7 +329,6 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(BronzRadius.card),
-          border: Border.all(color: BronzColors.line, width: 1.5),
         ),
         child: Column(
           children: [

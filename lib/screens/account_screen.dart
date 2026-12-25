@@ -1,20 +1,21 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/config.dart';
-import '../core/favorites.dart';
+import '../core/order_watch.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
-import '../core/order_watch.dart';
 import '../widgets/common.dart';
-import 'wallet_screen.dart';
-import 'affiliate_screen.dart';
 import '../widgets/motion.dart';
-import '../widgets/product_card.dart';
+import '../widgets/product_rail.dart';
+import '../widgets/v3.dart';
+import 'affiliate_screen.dart';
+import 'favorites_screen.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
+import 'settings_screen.dart';
+import 'wallet_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -42,133 +43,75 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
-  Future<void> _logout() async {
-    // الواجهة تتحوّل لزائر فورًا، ومسح الجلسة يكمل في الخلفية (ما ينتظر المتجر)
-    setState(() => _who = Future.value(null));
-    showBronzToast(context, 'تم تسجيل الخروج', icon: PhosphorIcons.signOut());
-    try {
-      await StoreApi.logout();
-    } catch (_) {}
+  void _push(Widget page) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
+  Future<void> _settings() async {
+    final changed =
+        await Navigator.of(context).push<Object?>(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+    if (changed == true && mounted) _refresh();
   }
 
-  /// حذف الحساب: تأكيد ← طلب حذف رسمي لخدمة العملاء ← تسجيل خروج من الجهاز.
-  Future<void> _deleteAccount() async {
-    if (!await StoreApi.isLoggedIn()) {
-      if (mounted) showBronzToast(context, 'سجّل دخولك أول عشان تحذف حسابك', icon: Icons.info_outline_rounded);
-      return;
-    }
-    if (!mounted) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('حذف الحساب'),
-        content: const Text(
-          'بيتم حذف حسابك وبياناتك (الاسم، رقم الجوال، العناوين) من متجر برونز نهائيًا خلال 48 ساعة، '
-          'وبيتم تسجيل خروجك من التطبيق الحين. الطلبات السابقة تبقى محفوظة نظاميًا للفواتير فقط.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف حسابي', style: TextStyle(color: Color(0xFFB3261E), fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    final name = (await StoreApi.customerName()) ?? '';
-    final msg = Uri.encodeComponent('طلب حذف حساب من تطبيق برونز\nالاسم: $name\nأرجو حذف حسابي وبياناتي نهائيًا.');
-    await launchUrl(Uri.parse('https://wa.me/${StoreConfig.whatsapp}?text=$msg'), mode: LaunchMode.externalApplication);
-    try {
-      await StoreApi.logout();
-    } catch (_) {}
-    if (!mounted) return;
-    showBronzToast(context, 'وصلنا طلب حذف حسابك', icon: PhosphorIcons.checkCircle());
-    _refresh();
+  void _orders([int? stage]) {
+    OrderWatch.unseen.value = false;
+    _push(OrdersScreen(stage: stage));
   }
 
-  Future<void> _open(String url) async {
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok && mounted) showBronzToast(context, 'تعذّر فتح الرابط', icon: Icons.info_outline_rounded);
+  Future<void> _whatsapp() async {
+    final ok = await launchUrl(Uri.parse('https://wa.me/${StoreConfig.whatsapp}'), mode: LaunchMode.externalApplication);
+    if (!ok && mounted) showBronzToast(context, 'تعذّر فتح الرابط', icon: Ph.info);
   }
-
-  Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-      );
-
-  BoxDecoration get _card => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: BronzColors.line),
-      );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('حسابي')),
-      body: ListView(
-        // المحتوى يمرّ تحت الشريط العائم بدون قصّ — والمسافة السفلية تخلّي آخره فوق الشريط
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 110 + MediaQuery.paddingOf(context).bottom),
-        children: [
-          FadeSlideIn(
-            child: FutureBuilder<String?>(
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(0, 8, 0, 20 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            // ─── الترحيب
+            FutureBuilder<String?>(
               future: _who,
               builder: (context, s) {
                 final loading = s.connectionState != ConnectionState.done;
-                final String? name = s.data;
+                final name = s.data;
                 final logged = !loading && name != null;
-                final first = name ?? '';
-                return Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    color: BronzColors.soft,
-                  ),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
                       Container(
                         width: 52,
                         height: 52,
                         decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
-                        child: Icon(PhosphorIcons.user(), color: Colors.white, size: 26),
+                        child: const Icon(Ph.user, color: Colors.white, size: 26),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              logged
-                                  ? (first.isEmpty ? 'أهلًا بك' : 'أهلًا $first')
-                                  : 'أهلًا بك في برونز',
-                              style: const TextStyle(color: BronzColors.ink, fontSize: 17, fontWeight: FontWeight.w800),
+                              logged ? (name.isEmpty ? 'أهلًا بك' : 'أهلًا $name') : 'أهلًا بك في برونز',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                             ),
-                            const SizedBox(height: 4),
                             Text(
-                              logged ? 'حسابك مسجّل — طلباتك صارت أسرع' : 'سجّل دخولك برقم جوالك',
-                              style: const TextStyle(color: BronzColors.muted, fontSize: 13),
+                              logged ? 'طلباتك صارت أسرع' : 'سجّل دخولك برقم جوالك',
+                              style: const TextStyle(color: BronzColors.muted, fontSize: 12.5),
                             ),
                           ],
                         ),
                       ),
-                      if (!loading)
+                      if (!loading && !logged)
                         Pressable(
-                          onTap: logged ? _logout : _login,
+                          onTap: _login,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                            decoration: BoxDecoration(
-                              color: logged ? Colors.white : BronzColors.ink,
-                              borderRadius: BorderRadius.circular(20),
-                              border: logged ? Border.all(color: BronzColors.line, width: 1.5) : null,
-                            ),
-                            child: Text(
-                              logged ? 'خروج' : 'دخول',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: logged ? BronzColors.ink : Colors.white,
-                              ),
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                            decoration: BoxDecoration(color: BronzColors.ink, borderRadius: BorderRadius.circular(14)),
+                            child: const Text('دخول',
+                                style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
                           ),
                         ),
                     ],
@@ -176,242 +119,100 @@ class _AccountScreenState extends State<AccountScreen> {
                 );
               },
             ),
-          ),
-          const SizedBox(height: 14),
-
-          // ─── طلباتي ───
-          FadeSlideIn(
-            order: 1,
-            child: _MenuCard(
-              icon: Icons.receipt_long_outlined,
-              title: 'طلباتي',
-              subtitle: 'حالة طلباتك والفواتير وتتبّع الشحن',
-              dot: OrderWatch.unseen,
-              onTap: () {
-                OrderWatch.unseen.value = false;
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersScreen()));
-              },
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // ─── محفظتي ───
-          FadeSlideIn(
-            order: 1,
-            child: _MenuCard(
-              icon: Icons.account_balance_wallet_outlined,
-              title: 'محفظتي',
-              subtitle: 'رصيدك في برونز وحركاته',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // ─── التسويق بالعمولة ───
-          FadeSlideIn(
-            order: 2,
-            child: _MenuCard(
-              icon: Icons.local_offer_outlined,
-              title: 'التسويق بالعمولة',
-              subtitle: 'كوبون باسمك وعمولة على كل طلب',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AffiliateScreen())),
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // ─── المفضلة ───
-          FadeSlideIn(
-            order: 2,
-            child: ListenableBuilder(
-              listenable: Favorites.instance,
-              builder: (context, _) {
-                final favs = Favorites.instance.items;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        const Text('المفضلة', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                        const SizedBox(width: 8),
-                        if (favs.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(color: BronzColors.soft, borderRadius: BorderRadius.circular(10)),
-                            child: Text('${favs.length}',
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    if (favs.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
-                        decoration: _card,
+            const SizedBox(height: 16),
+            // ─── المحفظة
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Pressable(
+                scale: 0.98,
+                onTap: () => _push(const WalletScreen()),
+                child: Container(
+                  height: 150,
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  decoration: BoxDecoration(
+                    color: BronzColors.ink,
+                    borderRadius: BorderRadius.circular(BronzRadius.card),
+                    image: const DecorationImage(image: AssetImage('assets/v3/satin.jpg'), fit: BoxFit.cover),
+                  ),
+                  child: const Row(
+                    children: [
+                      Expanded(
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(PhosphorIcons.heart(), size: 34, color: BronzColors.gold),
-                            const SizedBox(height: 10),
-                            const Text('ما أضفت شي للمفضلة بعد', style: TextStyle(fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 4),
-                            const Text('اضغط القلب على أي منتج يعجبك ويظهر هنا',
-                                style: TextStyle(color: BronzColors.muted, fontSize: 13)),
+                            Text('محفظتي',
+                                style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+                            SizedBox(height: 4),
+                            Text('يرجع لك 5% من كل طلب', style: TextStyle(color: BronzColors.goldSoft, fontSize: 12.5)),
+                            SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Text('شوف رصيدك وحركاته',
+                                    style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                SizedBox(width: 6),
+                                Icon(Ph.arrowLeft, size: 15, color: Colors.white),
+                              ],
+                            ),
                           ],
                         ),
-                      )
-                    else
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: favs.length,
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 0.58,
-                        ),
-                        itemBuilder: (_, i) => ProductCard(product: favs[i]),
                       ),
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // ─── تواصل معنا (واتساب فقط) ───
-          FadeSlideIn(
-            order: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _section('تواصل معنا'),
-                Container(
-                  decoration: _card,
-                  child: _ContactRow(
-                    icon: Icons.chat_rounded,
-                    tint: const Color(0xFF25D366),
-                    title: 'واتساب',
-                    sub: StoreConfig.phoneDisplay,
-                    onTap: () => _open('https://wa.me/${StoreConfig.whatsapp}'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // ─── ليش برونز ───
-          FadeSlideIn(
-            order: 4,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _section('ليش برونز؟'),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  decoration: _card,
-                  child: Column(
-                    children: [
-                      _Perk(PhosphorIcons.sealCheck(), 'أصلي 100%', 'كل منتجاتنا أصلية بضمان متجر برونز'),
-                      const Divider(height: 1, indent: 60, color: BronzColors.line),
-                      _Perk(PhosphorIcons.truck(), 'شحن سريع', 'نوصّل لجميع مدن المملكة'),
-                      const Divider(height: 1, indent: 60, color: BronzColors.line),
-                      _Perk(PhosphorIcons.lock(), 'دفع آمن', 'مدى، فيزا، ماستركارد وغيرها'),
+                      BronzLogo(width: 100, color: Colors.white),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 26),
-
-          // ─── الخصوصية والحساب (مطلوب من آبل) ───
-          FadeSlideIn(
-            order: 5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _section('الخصوصية والحساب'),
-                Container(
-                  decoration: _card,
-                  child: Column(
-                    children: [
-                      _ContactRow(
-                        icon: Icons.privacy_tip_outlined,
-                        tint: BronzColors.ink,
-                        title: 'سياسة الخصوصية',
-                        sub: 'كيف نتعامل مع بياناتك',
-                        onTap: () => _open(StoreConfig.privacyUrl),
-                      ),
-                      const Divider(height: 1, indent: 60, color: BronzColors.line),
-                      _ContactRow(
-                        icon: Icons.person_remove_outlined,
-                        tint: const Color(0xFFB3261E),
-                        title: 'حذف الحساب',
-                        sub: 'حذف حسابك وبياناتك نهائيًا',
-                        onTap: _deleteAccount,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Center(child: BronzLogo(width: 90)),
-          const SizedBox(height: 4),
-          const Center(
-            child: Text('خيارك الأفضل للعطور ومستحضرات التجميل', style: TextStyle(color: BronzColors.muted, fontSize: 12)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ContactRow extends StatelessWidget {
-  final IconData icon;
-  final Color tint;
-  final String title;
-  final String sub;
-  final VoidCallback onTap;
-  const _ContactRow({
-    required this.icon,
-    required this.tint,
-    required this.title,
-    required this.sub,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Pressable(
-      scale: 0.98,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-              child: Icon(icon, size: 20, color: Colors.white),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 14),
+            // ─── طلباتي
+            SectionHeader(title: 'طلباتي', onMore: _orders),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 2),
-                  Text(sub,
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(color: BronzColors.muted, fontSize: 12.5)),
+                  Expanded(child: _OrderTile(icon: Ph.package, label: 'قيد التجهيز', onTap: () => _orders(1))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: OrderWatch.unseen,
+                      builder: (_, on, __) => _OrderTile(
+                          icon: Ph.truck, label: 'جاري التوصيل', dark: true, dot: on, onTap: () => _orders(2)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: _OrderTile(icon: Ph.checkCircleFill, label: 'تم التوصيل', onTap: () => _orders(3))),
                 ],
               ),
             ),
-            Icon(PhosphorIcons.caretLeft(), size: 15, color: BronzColors.muted),
+            const SizedBox(height: 14),
+            // ─── القائمة
+            WhitePanel(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Column(
+                children: [
+                  MenuRow(
+                    icon: Ph.heart,
+                    title: 'المفضلة',
+                    sub: 'كل اللي عجبك في مكان واحد',
+                    onTap: () => _push(const FavoritesScreen()),
+                  ),
+                  MenuRow(
+                    icon: Ph.percent,
+                    title: 'التسويق بالعمولة',
+                    sub: 'كوبون باسمك وعمولة على كل طلب',
+                    onTap: () => _push(const AffiliateScreen()),
+                  ),
+                  MenuRow(icon: Ph.whatsappLogo, title: 'تواصل معنا', sub: 'واتساب خدمة العملاء', onTap: _whatsapp),
+                  MenuRow(
+                    icon: Ph.gearSix,
+                    title: 'الإعدادات',
+                    sub: 'الإشعارات والخصوصية والحساب',
+                    last: true,
+                    onTap: _settings,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -419,97 +220,34 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
-class _Perk extends StatelessWidget {
+class _OrderTile extends StatelessWidget {
   final IconData icon;
-  final String title;
-  final String sub;
-  const _Perk(this.icon, this.title, this.sub);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(color: BronzColors.soft, shape: BoxShape.circle),
-            child: Icon(icon, size: 20, color: BronzColors.ink),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 2),
-                Text(sub, style: const TextStyle(color: BronzColors.muted, fontSize: 12.5)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-
-/// بطاقة من قائمة «حسابي».
-class _MenuCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
+  final String label;
+  final bool dark;
+  final bool dot;
   final VoidCallback onTap;
-  final ValueListenable<bool>? dot;
-  const _MenuCard({required this.icon, required this.title, required this.subtitle, required this.onTap, this.dot});
+  const _OrderTile({required this.icon, required this.label, required this.onTap, this.dark = false, this.dot = false});
 
   @override
   Widget build(BuildContext context) {
+    final color = dark ? Colors.white : BronzColors.ink;
     return Pressable(
-      scale: 0.98,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: BronzColors.line),
+        onTap: onTap,
+        child: Container(
+          height: 88,
+          decoration: BoxDecoration(
+            color: dark ? BronzColors.ink : Colors.white,
+            borderRadius: BorderRadius.circular(BronzRadius.tile),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Badge(isLabelVisible: dot, backgroundColor: BronzColors.sale, child: Icon(icon, size: 27, color: color)),
+              const SizedBox(height: 6),
+              Text(label, style: TextStyle(color: color, fontSize: 12.5)),
+            ],
+          ),
         ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 21,
-              backgroundColor: BronzColors.ink,
-              child: Icon(icon, color: BronzColors.gold, size: 21),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: BronzColors.muted, fontSize: 12.5)),
-                ],
-              ),
-            ),
-            if (dot != null)
-              ValueListenableBuilder<bool>(
-                valueListenable: dot!,
-                builder: (_, on, __) => on
-                    ? Container(
-                        width: 10,
-                        height: 10,
-                        margin: const EdgeInsetsDirectional.only(end: 10),
-                        decoration: const BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 15, color: BronzColors.muted),
-          ],
-        ),
-      ),
     );
   }
 }

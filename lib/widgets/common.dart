@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
-import 'brand_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -261,7 +260,7 @@ class _BronzSplashState extends State<_BronzSplash> with SingleTickerProviderSta
   Widget _word(String text, double start) {
     final p = _pulse(start);
     final done = _c.value * _ms >= start + 250;
-    final color = Color.lerp(done ? const Color(0xFF3A3A3A) : const Color(0xFF8A8A86), const Color(0xFFB8913F), p)!;
+    final color = Color.lerp(done ? const Color(0xFF3A3A3A) : const Color(0xFF8A8A86), BronzColors.ink, p)!;
     return Transform.scale(
       scale: 1 + 0.3 * p,
       child: Text(text, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
@@ -272,7 +271,7 @@ class _BronzSplashState extends State<_BronzSplash> with SingleTickerProviderSta
         width: 4,
         height: 4,
         margin: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: const BoxDecoration(color: Color(0xFFC9A35A), shape: BoxShape.circle),
+        decoration: const BoxDecoration(color: BronzColors.line, shape: BoxShape.circle),
       );
 
   @override
@@ -551,7 +550,7 @@ class ErrorView extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(color: BronzColors.soft, shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
               child: Icon(PhosphorIcons.wifiSlash(), size: 30, color: BronzColors.ink),
             ),
             const SizedBox(height: 16),
@@ -582,7 +581,7 @@ class EmptyView extends StatelessWidget {
           Container(
             width: 84,
             height: 84,
-            decoration: const BoxDecoration(color: BronzColors.soft, shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
             child: Icon(icon, size: 34, color: BronzColors.ink),
           ),
           const SizedBox(height: 16),
@@ -595,11 +594,10 @@ class EmptyView extends StatelessWidget {
 
 /// زر دائري أبيض بأيقونة (الإشعارات، الرجوع…)
 class RoundIcon extends StatelessWidget {
-  final IconData? icon;
-  final String? svg;
+  final IconData icon;
   final VoidCallback onTap;
   final double size;
-  const RoundIcon({super.key, this.icon, this.svg, required this.onTap, this.size = 42});
+  const RoundIcon({super.key, required this.icon, required this.onTap, this.size = 44});
 
   @override
   Widget build(BuildContext context) {
@@ -611,11 +609,8 @@ class RoundIcon extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
-          border: Border.all(color: BronzColors.line),
         ),
-        child: svg != null
-            ? Center(child: BIcon(svg!, size: size * 0.56))
-            : Icon(icon, size: size * 0.46, color: BronzColors.ink),
+        child: Icon(icon, size: size * 0.46, color: BronzColors.ink),
       ),
     );
   }
@@ -627,7 +622,7 @@ class QtyStepper extends StatelessWidget {
   final int min;
   const QtyStepper({super.key, required this.value, required this.onChanged, this.min = 1});
 
-  Widget _btn(IconData icon, VoidCallback? onTap) => GestureDetector(
+  Widget _btn(IconData icon, VoidCallback? onTap, {bool dark = false}) => GestureDetector(
         onTap: onTap == null
             ? null
             : () {
@@ -637,8 +632,8 @@ class QtyStepper extends StatelessWidget {
         child: Container(
           width: 32,
           height: 32,
-          decoration: const BoxDecoration(color: BronzColors.soft, shape: BoxShape.circle),
-          child: Icon(icon, size: 16, color: onTap == null ? BronzColors.faint : BronzColors.ink),
+          decoration: BoxDecoration(color: dark ? BronzColors.ink : BronzColors.soft, shape: BoxShape.circle),
+          child: Icon(icon, size: 16, color: dark ? Colors.white : (onTap == null ? BronzColors.faint : BronzColors.ink)),
         ),
       );
 
@@ -647,7 +642,7 @@ class QtyStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _btn(PhosphorIcons.plus(PhosphorIconsStyle.bold), () => onChanged(value + 1)),
+        _btn(PhosphorIcons.plus(PhosphorIconsStyle.bold), () => onChanged(value + 1), dark: true),
         SizedBox(
           width: 30,
           child: Text('$value', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),

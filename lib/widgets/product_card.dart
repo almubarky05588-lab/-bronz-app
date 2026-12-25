@@ -42,99 +42,100 @@ class ProductCard extends StatelessWidget {
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => ProductScreen(product: p)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // ─── الصورة على خلفية رمادية فاتحة (تصميم v2)
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(BronzRadius.tile),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(BronzRadius.tile)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    NetImage(p.image, padding: 18, background: BronzColors.tile),
+                    NetImage(p.image, padding: 14),
                     if (!p.available)
-                      const PositionedDirectional(top: 10, start: 10, child: _Pill('نفدت', BronzColors.faint))
-                    else if (end != null)
-                      PositionedDirectional(top: 10, start: 10, child: _Countdown(end: end)),
-                    PositionedDirectional(top: 8, end: 8, child: FavButton(product: p, size: 32)),
+                      const PositionedDirectional(top: 10, start: 8, child: _Pill('نفدت', BronzColors.faint))
+                    else if (off != null)
+                      PositionedDirectional(top: 10, start: 8, child: _Pill('-$off%', BronzColors.sale)),
+                    if (p.available && end != null)
+                      PositionedDirectional(bottom: 2, start: 8, child: _Countdown(end: end)),
+                    PositionedDirectional(top: 8, end: 8, child: FavButton(product: p, size: 30)),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
-            if (p.brand.isNotEmpty)
-              Text(
-                p.brand.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: BronzColors.muted,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1,
-                ),
-              ),
-            SizedBox(
-              height: 38,
-              child: Text(
-                p.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13.5, height: 1.4, fontWeight: FontWeight.w600),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
-                    children: [
-                      Text(
-                        formatPrice(p.price),
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: off != null ? _saleRed : BronzColors.ink,
-                        ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 4, 10, 9),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 17,
+                      child: Text(
+                        p.brand.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, color: BronzColors.muted, height: 1.4),
                       ),
-                      if (p.oldPrice != null)
-                        Text(
-                          formatPrice(p.oldPrice!),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: BronzColors.faint,
-                            decoration: TextDecoration.lineThrough,
+                    ),
+                    SizedBox(
+                      height: 42,
+                      child: Text(
+                        p.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, height: 1.6, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 40,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (p.oldPrice != null)
+                                  Text(
+                                    formatPrice(p.oldPrice!).replaceAll(' ر.س', ''),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      height: 1.2,
+                                      color: BronzColors.muted,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    formatPrice(p.price),
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      height: 1.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: off != null ? BronzColors.sale : BronzColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      if (off != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: _saleRedSoft, borderRadius: BorderRadius.circular(8)),
-                          child: Text(
-                            '-$off%',
-                            textDirection: TextDirection.ltr,
-                            style: const TextStyle(color: _saleRed, fontSize: 11.5, fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                    ],
-                  ),
+                        const SizedBox(width: 6),
+                        _QuickAdd(product: p),
+                      ],
+                    ),
+                  ],
                 ),
-                _QuickAdd(product: p),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-/// أحمر العروض (مثل بطاقات المتاجر الكبيرة)
-const _saleRed = Color(0xFFE5484D);
-const _saleRedSoft = Color(0xFFFDE8E9);
 
 /// عدّاد «ينتهي بعد: 12:05:56» يتحدّث كل ثانية.
 class _Countdown extends StatefulWidget {
@@ -178,7 +179,7 @@ class _CountdownState extends State<_Countdown> {
       constraints: const BoxConstraints(maxWidth: 128),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: _saleRed, borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: BronzColors.sale, borderRadius: BorderRadius.circular(8)),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -206,7 +207,7 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
       child: Text(
         text,
         textDirection: TextDirection.ltr,
@@ -236,7 +237,11 @@ class FavButton extends StatelessWidget {
           child: Container(
             width: size,
             height: size,
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 1))],
+            ),
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),
               transitionBuilder: (c, a) => ScaleTransition(
@@ -280,15 +285,15 @@ class _QuickAdd extends StatelessWidget {
               );
             },
       child: Container(
-        width: 34,
-        height: 34,
+        width: 32,
+        height: 32,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: enabled ? BronzColors.ink : const Color(0xFFD6D6D3),
           shape: BoxShape.circle,
         ),
         // علامة + مرسومة بخطين (متمركزة تمامًا — أيقونة الخط كانت مزاحة لليسار)
-        child: const _PlusMark(size: 14, thickness: 2.4, color: Colors.white),
+        child: const _PlusMark(size: 13, thickness: 1.8, color: Colors.white),
       ),
     );
   }

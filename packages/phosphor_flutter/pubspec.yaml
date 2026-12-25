@@ -1,6 +1,6 @@
 name: phosphor_flutter
-description: أيقونات برونز — خط أيقونات خاص مرسوم خطيًا (BronzIcons) بأسماء Phosphor.
-version: 10.0.0
+description: أيقونات برونز — خط Phosphor الرسمي بنفس أيقونات التصميم.
+version: 10.1.0
 publish_to: "none"
 
 environment:
@@ -13,6 +13,12 @@ dependencies:
 
 flutter:
   fonts:
-    - family: BronzIcons
+    - family: Phosphor
       fonts:
-        - asset: fonts/BronzIcons.ttf
+        - asset: fonts/Phosphor.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: fonts/Phosphor-Bold.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: fonts/Phosphor-Fill.ttf

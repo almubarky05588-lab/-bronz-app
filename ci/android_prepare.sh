@@ -8,11 +8,6 @@ cd "$ROOT"
 BUILD_NUMBER="$(( ${1:-1} + 1000 ))"
 APP_ID="sa.almubarky.bronz"
 
-echo "▶ خط الأيقونات (BronzIcons)"
-python3 -m venv /tmp/iconenv
-/tmp/iconenv/bin/pip install -q picosvg fonttools skia-pathops
-/tmp/iconenv/bin/python "$ROOT/ci/build_icons.py" "$ROOT/packages/phosphor_flutter/fonts/BronzIcons.ttf"
-
 # Java 21 (أدوات lint في AGP الحديثة تحتاجها؛ Java 17 يطيّح lintVital)
 if [ -n "${JAVA_HOME_21_X64:-}" ]; then
   export JAVA_HOME="$JAVA_HOME_21_X64"

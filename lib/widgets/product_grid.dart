@@ -74,18 +74,21 @@ class _ProductGridState extends State<ProductGrid> {
 
   static const _delegate = SliverGridDelegateWithFixedCrossAxisCount(
     crossAxisCount: 2,
-    mainAxisSpacing: 22,
-    crossAxisSpacing: 14,
-    childAspectRatio: 0.56,
+    mainAxisSpacing: 10,
+    crossAxisSpacing: 10,
+    mainAxisExtent: 272,
   );
+
+  Widget _withHeader(Widget body) =>
+      widget.header == null ? body : Column(children: [widget.header!, Expanded(child: body)]);
 
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty && _error != null && !_loading) {
-      return ErrorView(message: '$_error', onRetry: _load);
+      return _withHeader(ErrorView(message: '$_error', onRetry: _load));
     }
     if (_items.isEmpty && _done) {
-      return EmptyView(icon: PhosphorIcons.package(), message: 'لا توجد منتجات هنا حاليًا');
+      return _withHeader(EmptyView(icon: PhosphorIcons.package(), message: 'لا توجد منتجات هنا حاليًا'));
     }
     final skeleton = _items.isEmpty && _loading;
     return RefreshIndicator(
@@ -97,13 +100,13 @@ class _ProductGridState extends State<ProductGrid> {
         slivers: [
           if (widget.header != null) SliverToBoxAdapter(child: widget.header),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate(
                 (c, i) => skeleton
                     ? Container(
                         decoration: BoxDecoration(
-                          color: BronzColors.tile,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(BronzRadius.tile),
                         ),
                       )

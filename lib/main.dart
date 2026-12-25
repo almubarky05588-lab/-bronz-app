@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/cart.dart';
 import 'core/demo.dart';
 import 'core/favorites.dart';
+import 'core/notify_prefs.dart';
 import 'core/push.dart';
 import 'core/remote_config.dart';
 import 'core/store_bridge.dart';
@@ -22,7 +23,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
-  await Future.wait([Cart.instance.load(), Favorites.instance.load()]);
+  await Future.wait([Cart.instance.load(), Favorites.instance.load(), NotifyPrefs.load()]);
   Push.init();
   NotifyTone.init(); // نغمة برونز للإشعارات
   RemoteConfig.instance.ensure(); // قطع الرئيسية والبوب اب من لوحة برونز

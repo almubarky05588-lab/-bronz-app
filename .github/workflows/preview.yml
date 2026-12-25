@@ -1,0 +1,19 @@
+name: Preview
+on:
+  push:
+    branches: [v3-design]
+permissions:
+  contents: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          flutter create --org sa.almubarky --project-name bronz_app --platforms=ios . > /dev/null
+          flutter pub get > /dev/null
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib > /tmp/a.txt 2>&1; echo "exit $?" >> /tmp/a.txt
+          mkdir /tmp/o && cd /tmp/o && git init -q && cp /tmp/a.txt analyze.txt && echo "$GITHUB_SHA" > sha && git add . && git -c user.name=ci -c user.email=ci@local commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ci-analyze

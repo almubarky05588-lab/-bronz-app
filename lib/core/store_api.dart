@@ -349,6 +349,31 @@ class StoreApi {
     return null;
   }
 
+  /// الاسم والجوال والبريد المسجّلة في المتجر.
+  static Future<Map<String, String>> customerInfo() async {
+    try {
+      final res = await _b.call('me');
+      final u = res is Map ? res['user'] : null;
+      if (u is! Map) return const {};
+      String v(List<String> keys) {
+        for (final k in keys) {
+          final x = '${u[k] ?? ''}'.trim();
+          if (x.isNotEmpty && x != 'null') return x;
+        }
+        return '';
+      }
+
+      final full = [v(['first_name']), v(['last_name'])].where((e) => e.isNotEmpty).join(' ');
+      return {
+        'name': full.isNotEmpty ? full : v(['name', 'full_name']),
+        'phone': v(['mobile', 'phone']),
+        'email': v(['email']),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
   /// يرسل رمز التحقق للجوال ويرجع رسالة سلة (قناة الإرسال/التنبيه) لعرضها للعميل.
   static Future<String> sendCode(String phone) async => _msg(await _b.call('login', {'phone': phone}));
 

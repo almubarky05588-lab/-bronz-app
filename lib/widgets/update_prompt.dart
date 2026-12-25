@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -122,14 +123,10 @@ class _UpdateCard extends StatelessWidget {
                   height: 76,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFF6EBD6), Color(0xFFE6CF9E)],
-                    ),
+                    color: BronzColors.soft,
                   ),
                   alignment: Alignment.center,
-                  child: const Text('✨', style: TextStyle(fontSize: 34)),
+                  child: const Icon(Ph.arrowClockwise, size: 34, color: BronzColors.ink),
                 ),
                 const SizedBox(height: 18),
                 const Text(
@@ -152,7 +149,7 @@ class _UpdateCard extends StatelessWidget {
                     onPressed: UpdatePrompt.openStore,
                     style: FilledButton.styleFrom(
                       backgroundColor: BronzColors.ink,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     child: const Text('حدّث الآن', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),

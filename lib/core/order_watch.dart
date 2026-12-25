@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../screens/orders_screen.dart';
 import '../widgets/common.dart';
+import 'notify_prefs.dart';
 import 'order.dart';
 import 'push.dart';
 import 'store_api.dart';
@@ -48,6 +50,7 @@ class OrderWatch {
 
       if (changed != null) {
         unseen.value = true;
+        if (!NotifyPrefs.orders.value) return; // العميل قفل تنبيه حالة الطلب
         final ctx = navigatorKey.currentContext;
         if (ctx != null && ctx.mounted) {
           final msg = count > 1
@@ -56,7 +59,7 @@ class OrderWatch {
           showBronzToast(
             ctx,
             msg,
-            icon: Icons.local_shipping_outlined,
+            icon: Ph.truck,
             actionLabel: 'عرض',
             onAction: () => navigatorKey.currentState?.push(
               MaterialPageRoute(builder: (_) => const OrdersScreen()),

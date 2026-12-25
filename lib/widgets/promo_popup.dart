@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/push.dart';
@@ -148,12 +149,8 @@ class _PopupCard extends StatelessWidget {
                                   width: double.infinity,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(25),
-                                    gradient: const LinearGradient(
-                                      colors: [Color(0xFFC9A66B), Color(0xFF9C7842)],
-                                      begin: Alignment.topRight,
-                                      end: Alignment.bottomLeft,
-                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: BronzColors.ink,
                                   ),
                                   child: Text(
                                     target == null ? 'تمام' : (p.button.isEmpty ? 'تسوّق الآن' : p.button),
@@ -179,7 +176,7 @@ class _PopupCard extends StatelessWidget {
                           color: Colors.black.withValues(alpha: 0.06),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.close_rounded, size: 18, color: BronzColors.ink),
+                        child: const Icon(Ph.x, size: 18, color: BronzColors.ink),
                       ),
                     ),
                   ),

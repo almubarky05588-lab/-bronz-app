@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -97,7 +98,7 @@ class _WalletScreenState extends State<WalletScreen> {
         actions: [
           IconButton(
             tooltip: 'تحديث',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Ph.arrowClockwise),
             onPressed: () {
               setState(() => _covered = true);
               _c.reload();
