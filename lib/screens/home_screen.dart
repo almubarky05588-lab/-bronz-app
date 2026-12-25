@@ -2,27 +2,29 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../core/cart.dart';
 import '../core/catalog.dart';
-import '../core/push.dart';
 import '../core/product.dart';
+import '../core/push.dart';
 import '../core/remote_config.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
-import '../widgets/banner_carousel.dart';
 import '../widgets/category_cover.dart';
-import '../widgets/brand_icons.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import '../widgets/product_rail.dart';
+import '../widgets/v3.dart';
+import 'categories_screen.dart';
 import 'category_screen.dart';
+import 'favorites_screen.dart';
+import 'gift_sheet.dart';
 import 'search_screen.dart';
+
+/// تمرير الرئيسية — الضغط على تبويب «الرئيسية» وأنت فيها يرجّعك لأعلى.
+final homeScroll = ScrollController();
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  void _open(BuildContext context, StoreCategory c) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CategoryScreen(category: c)));
-  }
 
   void _openList(BuildContext context, String title, Future<List<Product>> Function({int page}) source) =>
       Navigator.of(context).push(MaterialPageRoute(
@@ -36,49 +38,178 @@ class HomeScreen extends StatelessWidget {
     'rated': 'الأعلى تقييمًا',
   };
 
-  /// الترتيب الافتراضي لو ما وصلت إعدادات اللوحة بعد.
+  static HomeBlock _bannerTo(int id) =>
+      HomeBlock(type: 'banner', items: [IconItem(link: LinkTarget('category', '$id'))]);
+
+  static HomeBlock _products(StoreCategory c, String title) =>
+      HomeBlock(type: 'products', source: 'category', id: c.id, title: title);
+
+  /// الترتيب الافتراضي لو ما وصلت إعدادات اللوحة بعد (ترتيب التصميم المعتمد).
   static final _defaultBlocks = <HomeBlock>[
-    const HomeBlock(type: 'banners'),
     const HomeBlock(type: 'features'),
-    HomeBlock(type: 'circles', items: [
-      const IconItem(link: LinkTarget('offers')),
-      const IconItem(link: LinkTarget('latest')),
-      for (final c in allCategories) IconItem(link: LinkTarget('category', '${c.id}')),
-    ]),
+    _products(womenPerfumes, 'أفضل العطور النسائية'),
+    _bannerTo(womenPerfumes.id),
+    _products(menPerfumes, 'أفضل العطور الرجالية'),
+    _bannerTo(menPerfumes.id),
+    _products(cosmetics, 'أفضل منتجات المكياج'),
+    _bannerTo(cosmetics.id),
+    _products(care, 'أفضل منتجات العناية'),
+    _bannerTo(care.id),
     const HomeBlock(type: 'products', source: 'latest'),
-    const HomeBlock(type: 'products', source: 'best', title: 'الأكثر مبيعًا ⭐'),
-    const HomeBlock(type: 'products', source: 'offers', title: 'أقوى العروض 🔥', style: 'grid', limit: 6),
-    for (final c in homeSections) HomeBlock(type: 'products', source: 'category', id: c.id),
   ];
 
+  /// قطع اللوحة بنفس ترتيبها، بشكل التصميم الجديد:
+  /// - البنرات اللي قبل أول قائمة منتجات تحلّ محلها الواجهة التصويرية.
+  /// - بنر أي قسم رئيسي (نسائي/رجالي/مكياج/عناية) يطلع بالبنر التصويري المعتمد.
   List<Widget> _blocks(BuildContext context, AppConfig? cfg) {
     final blocks = (cfg == null || cfg.blocks.isEmpty) ? _defaultBlocks : cfg.blocks;
     final out = <Widget>[];
-    var order = 2;
-    for (var i = 0; i < blocks.length; i++) {
-      final b = blocks[i];
+    var seenProducts = false, samples = false, offers = false;
+    void add(Widget w) => out.add(Padding(
+          key: ValueKey('home-${out.length}'),
+          padding: const EdgeInsets.only(bottom: 14),
+          child: w,
+        ));
+
+    for (final b in blocks) {
       if (b.hidden) continue;
-      final Widget? w = switch (b.type) {
-        'banners' => const Padding(padding: EdgeInsets.only(bottom: 18), child: BannerCarousel()),
-        'features' => const Padding(padding: EdgeInsets.only(bottom: 18), child: _Features()),
-        'circles' => _iconsBlock(context, b),
-        'banner' => _bannerBlock(b),
-        'products' => _productsBlock(context, b),
-        _ => null,
-      };
-      if (w == null) continue;
-      out.add(FadeSlideIn(key: ValueKey('blk-$i-${b.type}'), order: order++, child: w));
+      switch (b.type) {
+        case 'features':
+          add(const PerksBar());
+        case 'circles':
+          final w = _iconsBlock(context, b);
+          if (w != null) add(w);
+        case 'banner':
+          if (!seenProducts) continue;
+          final id = b.items.isEmpty ? null : b.items.first.link.categoryId;
+          final staged = b.items.isNotEmpty && b.items.first.link.to == 'category' ? stagedBannerFor(context, id) : null;
+          if (staged != null) {
+            add(staged);
+            final squares = squaresFor(context, id!);
+            if (squares.isNotEmpty) add(SquareRow(items: squares));
+            if (id == menPerfumes.id && !offers) {
+              offers = true;
+              add(_offersGrid(context));
+            }
+          } else {
+            final w = _bannerBlock(b);
+            if (w != null) add(w);
+          }
+        case 'products':
+          seenProducts = true;
+          if (b.title.contains('جرّب') || b.title.contains('عيّنات') || b.title.contains('عينات')) {
+            samples = true;
+            add(const SamplesBanner());
+          } else {
+            final w = _productsBlock(context, b);
+            if (w != null) add(w);
+          }
+      }
     }
+    if (!offers) add(_offersGrid(context));
+    if (!samples) add(const SamplesBanner());
+    add(_brands(context, cfg?.brands ?? const []));
+    add(GiftBanner(button: 'جهّز هديتك', onTap: () => _gift(context)));
     return out;
   }
 
-  // ───────── بانر فوق القسم (صورة + رابط) ─────────
+  Widget _offersGrid(BuildContext context) => ProductRail(
+        key: const ValueKey('rail-home-offers'),
+        title: 'أقوى العروض',
+        grid: true,
+        limit: 4,
+        loader: () => StoreApi.offers(),
+        onMore: () => _openList(context, 'أقوى العروض', StoreApi.offers),
+      );
+
+  void _gift(BuildContext context) {
+    if (Cart.instance.goods.isEmpty) {
+      showBronzToast(context, 'أضف منتجك للسلة أول، وبعدها غلّفه كهدية', icon: Ph.gift);
+      return;
+    }
+    GiftSheet.show(context);
+  }
+
+  // ───────── الماركات ─────────
+
+  static const _brandTiles = [
+    ('GUERLAIN', 'جيرلان', 'q_br_guerlain'),
+    ('MAC', 'ماك', 'q_br_mac'),
+    ('CHANEL', 'شانيل', 'q_br_chanel'),
+    ('ANUA', 'أنوا', 'q_br_anua'),
+    ('HERMÈS', 'هيرمس', 'q_br_hermes'),
+    ('MONTALE', 'مونتال', 'q_br_montale'),
+  ];
+
+  static String _plain(String s) => s.toUpperCase().replaceAll('È', 'E').replaceAll('É', 'E').trim();
+
+  void _openBrand(BuildContext context, List<BrandInfo> brands, String en, String ar) {
+    for (final b in brands) {
+      if (_plain(b.en) == _plain(en)) {
+        openBrand(context, b);
+        return;
+      }
+    }
+    _openList(context, en, ({int page = 1}) => StoreApi.search(ar, page: page));
+  }
+
+  Widget _brands(BuildContext context, List<BrandInfo> brands) {
+    Widget tile((String, String, String) t) => Expanded(
+          child: Pressable(
+            onTap: () => _openBrand(context, brands, t.$1, t.$2),
+            child: Container(
+              height: 128,
+              padding: const EdgeInsets.fromLTRB(6, 11, 6, 8),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(BronzRadius.tile)),
+              child: Column(
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(t.$1,
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(height: 4),
+                  Expanded(child: Image.asset('assets/v3/${t.$3}.jpg', fit: BoxFit.contain)),
+                ],
+              ),
+            ),
+          ),
+        );
+    Widget row(int from) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              tile(_brandTiles[from]),
+              const SizedBox(width: 10),
+              tile(_brandTiles[from + 1]),
+              const SizedBox(width: 10),
+              tile(_brandTiles[from + 2]),
+            ],
+          ),
+        );
+    return Column(
+      children: [
+        SectionHeader(
+          title: 'تسوّق حسب الماركة',
+          onMore: brands.isEmpty
+              ? null
+              : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => BrandsScreen(brands: brands))),
+        ),
+        row(0),
+        const SizedBox(height: 10),
+        row(3),
+      ],
+    );
+  }
+
+  // ───────── بانر اللوحة (صورة + رابط) ─────────
 
   Widget? _bannerBlock(HomeBlock b) {
     if (b.items.isEmpty || b.items.first.image.isEmpty) return null;
     final it = b.items.first;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Pressable(
         scale: 0.98,
         onTap: () {
@@ -86,13 +217,13 @@ class HomeScreen extends StatelessWidget {
           if (d != null) Push.open(d);
         },
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(BronzRadius.card),
           child: CachedNetworkImage(
             imageUrl: it.image,
             width: double.infinity,
             fit: BoxFit.fitWidth,
             fadeInDuration: const Duration(milliseconds: 200),
-            placeholder: (_, __) => const AspectRatio(aspectRatio: 728 / 250, child: ColoredBox(color: BronzColors.tile)),
+            placeholder: (_, __) => const AspectRatio(aspectRatio: 728 / 250, child: ColoredBox(color: Colors.white)),
             errorWidget: (_, __, ___) => const SizedBox.shrink(),
           ),
         ),
@@ -130,7 +261,6 @@ class HomeScreen extends StatelessWidget {
         'latest' => 'وصل\nحديثًا',
         _ => null,
       },
-      white: to == 'offers',
       onTap: () {
         final d = it.link.data(title: label);
         if (d != null) Push.open(d);
@@ -193,30 +323,30 @@ class HomeScreen extends StatelessWidget {
     final Future<List<Product>> Function({int page}) source;
     switch (b.source) {
       case 'offers':
-        title = b.title.isEmpty ? 'أقوى العروض 🔥' : b.title;
+        title = b.title.isEmpty ? 'أقوى العروض' : cleanTitle(b.title);
         source = StoreApi.offers;
       case 'best':
-        title = b.title.isEmpty ? 'الأكثر مبيعًا ⭐' : b.title;
+        title = b.title.isEmpty ? 'الأكثر مبيعًا' : cleanTitle(b.title);
         source = StoreApi.bestSellers;
       case 'rated':
-        title = b.title.isEmpty ? 'الأعلى تقييمًا' : b.title;
+        title = b.title.isEmpty ? 'الأعلى تقييمًا' : cleanTitle(b.title);
         source = StoreApi.topRated;
       case 'custom':
         // قائمة مختارة من لوحة برونز (روابط منتجات فقط)
         if (b.links.isEmpty) return null;
-        title = b.title.isEmpty ? 'منتجات مختارة' : b.title;
+        title = b.title.isEmpty ? 'منتجات مختارة' : cleanTitle(b.title);
         source = ({int page = 1}) async {
           if (page > 1) return const <Product>[];
           return StoreApi.byLinks(b.links);
         };
       case 'category':
         if (b.id == null) return null;
-        final c = findCategory(b.id!) ?? StoreCategory(b.id!, b.title, Icons.category_outlined);
-        title = b.title.isEmpty ? c.name : b.title;
+        final c = findCategory(b.id!) ?? StoreCategory(b.id!, b.title, Ph.tag);
+        title = b.title.isEmpty ? c.name : cleanTitle(b.title);
         source = ({int page = 1}) => StoreApi.byCategory(c.id, page: page);
-        return _rail(title, source, () => _open(context, c), b);
+        return _rail(title, source, () => openCategory(context, c), b);
       default:
-        title = b.title.isEmpty ? 'وصل حديثًا' : b.title;
+        title = b.title.isEmpty ? 'وصل حديثًا' : cleanTitle(b.title);
         source = StoreApi.latest;
     }
     return _rail(title, source, () => _openList(context, title, source), b);
@@ -247,80 +377,21 @@ class HomeScreen extends StatelessWidget {
     return out.length > b.limit ? out.sublist(0, b.limit) : out;
   }
 
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h >= 4 && h < 12) return 'صباح الخير';
-    return 'مساء الخير';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final top = MediaQuery.paddingOf(context).top;
+    final scale = size.width / 390;
+    final imageH = 498.0 * scale + (top - 47).clamp(0, 30);
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
+      body: HeroPage(
+        heroHeight: imageH - 40,
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 110), // مساحة للشريط العائم
+          controller: homeScroll,
+          padding: EdgeInsets.only(bottom: 8 + MediaQuery.paddingOf(context).bottom),
           children: [
-            // ─── الرأس: الشعار + التحية + الإشعارات ───
-            FadeSlideIn(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                child: Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const BronzLogo(width: 112),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${_greeting()}، وش عطرك اليوم؟',
-                          style: const TextStyle(fontSize: 12.5, color: BronzColors.muted),
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    RoundIcon(
-                      svg: BrandIcons.bell,
-                      onTap: () => showBronzToast(
-                        context,
-                        'لا توجد إشعارات جديدة',
-                        icon: PhosphorIcons.bellSimple(PhosphorIconsStyle.fill),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // ─── شريط البحث ───
-            FadeSlideIn(
-              order: 1,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                child: Pressable(
-                  scale: 0.98,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SearchScreen(autofocus: true)),
-                  ),
-                  child: Container(
-                    height: 50,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: BronzColors.soft,
-                      borderRadius: BorderRadius.circular(BronzRadius.field),
-                    ),
-                    child: Row(
-                      children: [
-                        const BIcon(BrandIcons.search, size: 22),
-                        const SizedBox(width: 10),
-                        const Text('ابحث عن عطر، ماركة أو منتج',
-                            style: TextStyle(color: BronzColors.faint, fontSize: 14)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // ─── قطع الرئيسية (تُدار من لوحة برونز) ───
+            _Hero(imageHeight: imageH, top: top),
+            const SizedBox(height: 18),
             ValueListenableBuilder<AppConfig?>(
               valueListenable: RemoteConfig.instance.config,
               builder: (context, cfg, _) => Column(
@@ -328,7 +399,6 @@ class HomeScreen extends StatelessWidget {
                 children: _blocks(context, cfg),
               ),
             ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -336,47 +406,153 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _Features extends StatelessWidget {
-  const _Features();
+/// الواجهة: تصوير الحملة + الشعار والبحث + 8 مربعات وصول سريع.
+class _Hero extends StatelessWidget {
+  final double imageHeight;
+  final double top;
+  const _Hero({required this.imageHeight, required this.top});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: BronzColors.ink,
-      child: Marquee(
-        height: 40,
-        children: [
-          _MarqueeItem(PhosphorIcons.sealCheck(), 'أصلي 100% بضمان برونز'),
-          _MarqueeItem(PhosphorIcons.truck(), 'شحن سريع لكل مدن المملكة'),
-          _MarqueeItem(PhosphorIcons.lock(), 'دفع آمن وموثوق'),
-          _MarqueeItem(PhosphorIcons.sparkle(), 'أشهر الماركات العالمية'),
-        ],
-      ),
+    final quick = <(String, String, VoidCallback)>[
+      ('q_women', 'نسائية', () => openCategory(context, womenPerfumes)),
+      ('q_men', 'رجالية', () => openCategory(context, menPerfumes)),
+      ('q_makeup', 'المكياج', () => openCategory(context, cosmetics)),
+      ('q_care', 'العناية', () => openCategory(context, care)),
+      ('q_oud', 'العود', () => openCategory(context, oud)),
+      ('q_samples', 'العيّنات', () => SamplesBanner.open(context)),
+      ('q_lips', 'الروج', () => openCategory(context, findCategory(1935632650)!)),
+      ('q_offers', 'العروض', () => Push.open(const {'offers': '1'})),
+    ];
+    Widget tile((String, String, VoidCallback) q) => Expanded(
+          child: Pressable(
+            onTap: q.$3,
+            child: Column(
+              children: [
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                    child: Image.asset('assets/v3/${q.$1}.jpg', fit: BoxFit.contain),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(q.$2, maxLines: 1, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+              ],
+            ),
+          ),
+        );
+    Widget row(int from) => Row(
+          children: [
+            for (var i = from; i < from + 4; i++) ...[
+              if (i > from) const SizedBox(width: 14),
+              tile(quick[i]),
+            ],
+          ],
+        );
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: imageHeight,
+          child: Image.asset('assets/v3/hero.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+        ),
+        Positioned(
+          top: imageHeight - 110,
+          left: 0,
+          right: 0,
+          height: 111,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00F5F5F5), BronzColors.bg],
+                stops: [0, 0.92],
+              ),
+            ),
+          ),
+        ),
+        Column(
+          children: [
+            SizedBox(
+              height: imageHeight - 34,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, top + 4, 16, 0),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const BronzLogo(width: 108, color: Colors.white),
+                        const Spacer(),
+                        _HeadIcon(Ph.heart, () => _favorites(context)),
+                        const SizedBox(width: 6),
+                        _HeadIcon(
+                          Ph.bell,
+                          () => showBronzToast(context, 'لا توجد إشعارات جديدة', icon: Ph.bell),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Pressable(
+                      scale: 0.98,
+                      onTap: () => Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => const SearchScreen(autofocus: true))),
+                      child: Container(
+                        height: 46,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                        child: const Row(
+                          children: [
+                            Icon(Ph.magnifyingGlass, size: 20),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text('ابحث عن عطر، ماركة أو منتج',
+                                  style: TextStyle(color: BronzColors.muted, fontSize: 13.5)),
+                            ),
+                            Icon(Ph.slidersHorizontal, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'عطور تليق بليلتك',
+                      style: TextStyle(color: Colors.white, fontSize: 22, height: 1.4, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(children: [row(0), const SizedBox(height: 12), row(4)]),
+            ),
+          ],
+        ),
+      ],
     );
   }
+
+  void _favorites(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FavoritesScreen()));
 }
 
-class _MarqueeItem extends StatelessWidget {
+class _HeadIcon extends StatelessWidget {
   final IconData icon;
-  final String text;
-  const _MarqueeItem(this.icon, this.text);
+  final VoidCallback onTap;
+  const _HeadIcon(this.icon, this.onTap);
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: Colors.white),
-          const SizedBox(width: 8),
-          Text(text, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-          const SizedBox(width: 18),
-          const Text('•', style: TextStyle(color: BronzColors.goldSoft, fontSize: 12)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(width: 40, height: 44, child: Icon(icon, size: 26, color: Colors.white)),
+      );
 }
 
 class _Circle extends StatelessWidget {
@@ -385,7 +561,6 @@ class _Circle extends StatelessWidget {
   final IconData? icon;
   final String? text;
   final String image;
-  final bool white;
   final VoidCallback onTap;
   const _Circle({
     required this.label,
@@ -394,7 +569,6 @@ class _Circle extends StatelessWidget {
     this.icon,
     this.text,
     this.image = '',
-    this.white = false,
   });
 
   @override
@@ -409,15 +583,14 @@ class _Circle extends StatelessWidget {
               width: 74,
               height: 74,
               decoration: BoxDecoration(
-                color: white ? Colors.white : BronzColors.tile,
-                borderRadius: BorderRadius.circular(22),
-                border: white ? Border.all(color: BronzColors.line, width: 1.2) : null,
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
               ),
               clipBehavior: Clip.antiAlias,
               child: image.isNotEmpty
-                  ? NetImage(image, padding: 10, background: BronzColors.tile)
+                  ? NetImage(image, padding: 10, background: Colors.white)
                   : categoryId != null
-                      ? CategoryCover(categoryId: categoryId!, padding: 10)
+                      ? CategoryCover(categoryId: categoryId!, padding: 10, background: Colors.white)
                       : text != null
                           ? Center(
                               child: Text(

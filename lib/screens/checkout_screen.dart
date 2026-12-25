@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -158,7 +159,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (_covered) {
       setState(() => _covered = false);
       if (_failed.isNotEmpty) {
-        showBronzToast(context, 'تعذّرت إضافة: ${_failed.join('، ')}', icon: Icons.info_outline_rounded);
+        showBronzToast(context, 'تعذّرت إضافة: ${_failed.join('، ')}', icon: Ph.info);
         _failed = const [];
       }
     }
@@ -180,7 +181,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         leading: _phase == _Phase.done
             ? const SizedBox.shrink()
             : IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(Ph.x),
                 onPressed: () => Navigator.of(context).pop(),
               ),
       ),
@@ -235,7 +236,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 width: 88,
                 height: 88,
                 decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
-                child: const Icon(Icons.check_rounded, color: BronzColors.gold, size: 48),
+                child: const Icon(Ph.check, color: Colors.white, size: 48),
               ),
             ),
             const SizedBox(height: 24),
@@ -297,7 +298,7 @@ const storePageCleanJs = r'''
     'header, footer, .store-header, .store-footer, .top-navbar, .navbar, salla-breadcrumb, .breadcrumbs,',
     '[href*="wa.me"], [href*="whatsapp"], salla-chat, .chat-widget, .powered-by, .copyright, .cookies-bar, salla-cookies',
     '{ display:none !important; }',
-    'html, body { background:#FAF8F5 !important; }',
+    'html, body { background:#F5F5F5 !important; }',
     'body, body * { font-family:"Tajawal", -apple-system, sans-serif !important; }',
     '* { -webkit-tap-highlight-color:transparent !important; }',
     'a, img { -webkit-touch-callout:none !important; }',

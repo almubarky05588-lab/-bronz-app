@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:flutter/services.dart';
 
 import '../core/cart.dart';
@@ -15,6 +16,7 @@ class GiftSheet extends StatefulWidget {
   static Future<void> show(BuildContext context) => showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         backgroundColor: Colors.transparent,
         builder: (_) => const GiftSheet(),
       );
@@ -76,12 +78,12 @@ class _GiftSheetState extends State<GiftSheet> {
 
   void _save() {
     if (_name.text.trim().isEmpty || StoreApi.normalizePhone(_phone.text).length < 9) {
-      showBronzToast(context, 'اكتب اسم المستلم ورقم جواله', icon: Icons.info_outline_rounded);
+      showBronzToast(context, 'اكتب اسم المستلم ورقم جواله', icon: Ph.info);
       return;
     }
     setState(() => _saving = true);
     final p = _packs[_choice]!;
-    Cart.instance.setGift(CartItem(id: p.id, name: '🎁 ${p.name}', image: p.image, price: p.price, qty: 1), _note);
+    Cart.instance.setGift(CartItem(id: p.id, name: p.name, image: p.image, price: p.price, qty: 1), _note);
     Navigator.of(context).pop();
   }
 
@@ -105,7 +107,7 @@ class _GiftSheetState extends State<GiftSheet> {
           top: false,
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             children: [
               Center(
                 child: Container(
@@ -115,10 +117,13 @@ class _GiftSheetState extends State<GiftSheet> {
                 ),
               ),
               const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(BronzRadius.card),
+                child: Image.asset('assets/v3/gift.jpg', height: 170, fit: BoxFit.cover),
+              ),
+              const SizedBox(height: 16),
               Row(
                 children: [
-                  const Text('🎁', style: TextStyle(fontSize: 24)),
-                  const SizedBox(width: 8),
                   const Text('أرسله كهدية', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                   const Spacer(),
                   if (hasGift)
@@ -136,10 +141,10 @@ class _GiftSheetState extends State<GiftSheet> {
               // ─── التوصيل داخل الرياض؟ ───
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(color: BronzColors.tile, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                 child: Row(
                   children: [
-                    Icon(Icons.location_on_outlined, size: 20, color: BronzColors.ink),
+                    Icon(Ph.mapPin, size: 20, color: BronzColors.ink),
                     const SizedBox(width: 10),
                     const Expanded(child: Text('التوصيل داخل الرياض؟', style: TextStyle(fontWeight: FontWeight.w700))),
                     Switch.adaptive(
@@ -157,7 +162,6 @@ class _GiftSheetState extends State<GiftSheet> {
                 title: _packs[giftWrapId]!.name,
                 sub: 'علبة فاخرة وشريط برونز',
                 price: _packs[giftWrapId]!.price,
-                icon: Icons.card_giftcard_rounded,
                 selected: _choice == giftWrapId,
                 onTap: () => setState(() => _choice = giftWrapId),
               ),
@@ -167,7 +171,6 @@ class _GiftSheetState extends State<GiftSheet> {
                   title: _packs[giftFlowersId]!.name,
                   sub: 'تغليف فاخر + باقة ورد + شوكولاتة',
                   price: _packs[giftFlowersId]!.price,
-                  icon: Icons.local_florist_rounded,
                   selected: _choice == giftFlowersId,
                   onTap: () => setState(() => _choice = giftFlowersId),
                 )
@@ -226,8 +229,8 @@ class _GiftSheetState extends State<GiftSheet> {
         fillColor: Colors.white,
         counterText: '',
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: BronzColors.line)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: BronzColors.line)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: BronzColors.ink, width: 1.4)),
       );
 }
@@ -244,14 +247,12 @@ class _Pack extends StatelessWidget {
   final String title;
   final String sub;
   final double price;
-  final IconData icon;
   final bool selected;
   final VoidCallback onTap;
   const _Pack({
     required this.title,
     required this.sub,
     required this.price,
-    required this.icon,
     required this.selected,
     required this.onTap,
   });
@@ -262,22 +263,21 @@ class _Pack extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         decoration: BoxDecoration(
-          color: selected ? BronzColors.ink : Colors.white,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? BronzColors.ink : BronzColors.line),
+          border: Border.all(color: selected ? BronzColors.ink : Colors.white, width: 2),
         ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
-                color: selected ? Colors.white.withValues(alpha: 0.14) : BronzColors.tile,
                 shape: BoxShape.circle,
+                border: Border.all(color: selected ? BronzColors.ink : BronzColors.faint, width: selected ? 7 : 1.5),
               ),
-              child: Icon(icon, size: 22, color: selected ? Colors.white : BronzColors.ink),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -287,15 +287,15 @@ class _Pack extends StatelessWidget {
                   Text(title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : BronzColors.ink)),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: BronzColors.ink)),
                   const SizedBox(height: 2),
-                  Text(sub, style: TextStyle(fontSize: 12, color: selected ? Colors.white70 : BronzColors.muted)),
+                  Text(sub, style: TextStyle(fontSize: 12, color: BronzColors.muted)),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             Text(formatPrice(price),
-                style: TextStyle(fontWeight: FontWeight.w800, color: selected ? BronzColors.goldSoft : BronzColors.ink)),
+                style: TextStyle(fontWeight: FontWeight.w800, color: BronzColors.ink)),
           ],
         ),
       ),

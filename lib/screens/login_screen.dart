@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -32,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Timer? _poll;
   bool _loading = true;
   bool _finishing = false;
+  bool _started = false; // الواجهة أول، وبعدها نافذة سلة
 
   @override
   void initState() {
@@ -109,14 +111,84 @@ class _LoginScreenState extends State<LoginScreen> {
     if (mounted) Navigator.of(context).pop(true);
   }
 
+  Widget _intro(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset('assets/v3/hero.jpg', fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+                Positioned(
+                  top: top + 34,
+                  left: 0,
+                  right: 0,
+                  child: const Center(child: BronzLogo(width: 140, color: Colors.white)),
+                ),
+                PositionedDirectional(
+                  top: top + 7,
+                  end: 16,
+                  child: RoundIcon(icon: Ph.x, onTap: () => Navigator.of(context).pop(false)),
+                ),
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 14),
+              child: Column(
+                children: [
+                  const Text('حيّاك في برونز', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  const Text('سجّل برقم جوالك وتابع طلباتك ومحفظتك',
+                      style: TextStyle(fontSize: 13.5, color: BronzColors.muted)),
+                  const SizedBox(height: 22),
+                  FilledButton(
+                    onPressed: () => setState(() => _started = true),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Ph.phone, size: 20, color: Colors.white),
+                        SizedBox(width: 10),
+                        Text('الدخول برقم الجوال'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      'تصفّح المتجر بدون تسجيل',
+                      style: TextStyle(
+                        color: BronzColors.ink,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!_started) return Scaffold(body: _intro(context));
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: Row(
                 children: [
                   RoundIcon(icon: PhosphorIcons.x(), onTap: () => Navigator.of(context).pop(false)),
@@ -127,7 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  const SizedBox(width: 42),
+                  const SizedBox(width: 44),
                 ],
               ),
             ),

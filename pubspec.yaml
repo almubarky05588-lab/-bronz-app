@@ -1,7 +1,7 @@
 name: bronz_app
 description: تطبيق متجر برونز — عطور ومكياج
 publish_to: "none"
-version: 1.0.11+1
+version: 1.1.0+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -37,6 +37,17 @@ flutter:
   assets:
     - assets/branding/
     - assets/sounds/
+    - assets/v3/
+  fonts:
+    - family: Alexandria
+      fonts:
+        - asset: assets/fonts/Alexandria-Regular.ttf
+        - asset: assets/fonts/Alexandria-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Alexandria-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Alexandria-Bold.ttf
+          weight: 700
 
 # أيقونة التطبيق بكل المقاسات — تتولّد وقت البناء (iOS أولًا)
 flutter_launcher_icons:

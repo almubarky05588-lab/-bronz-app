@@ -13,20 +13,31 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 14),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Row(
         children: [
-          Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-          const Spacer(),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+            ),
+          ),
           if (onMore != null)
             GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: onMore,
               child: Row(
                 children: [
-                  const Text('عرض الكل',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: BronzColors.muted)),
-                  const SizedBox(width: 2),
-                  Icon(PhosphorIcons.caretLeft(), size: 15, color: BronzColors.muted),
+                  const Text('عرض الكل', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(color: BronzColors.ink, shape: BoxShape.circle),
+                    child: const Icon(Ph.arrowLeft, size: 16, color: Colors.white),
+                  ),
                 ],
               ),
             ),
@@ -61,14 +72,14 @@ class _ProductRailState extends State<ProductRail> {
 
   static const _gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
     crossAxisCount: 2,
-    mainAxisSpacing: 22,
-    crossAxisSpacing: 14,
-    childAspectRatio: 0.56,
+    mainAxisSpacing: 10,
+    crossAxisSpacing: 10,
+    mainAxisExtent: 272,
   );
 
   Widget _placeholder() => Container(
-        width: 164,
-        decoration: BoxDecoration(color: BronzColors.tile, borderRadius: BorderRadius.circular(BronzRadius.tile)),
+        width: 158,
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(BronzRadius.tile)),
       );
 
   Widget _retry() => Center(
@@ -95,30 +106,30 @@ class _ProductRailState extends State<ProductRail> {
               : GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   gridDelegate: _gridDelegate,
                   itemCount: loading ? 4 : list.length,
                   itemBuilder: (_, i) => loading ? _placeholder() : ProductCard(product: list[i]),
                 );
         } else {
           body = SizedBox(
-            height: 316,
+            height: 268,
             child: loading
                 ? ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: 3,
-                    separatorBuilder: (_, __) => const SizedBox(width: 14),
+                    separatorBuilder: (_, __) => const SizedBox(width: 10),
                     itemBuilder: (_, __) => _placeholder(),
                   )
                 : s.hasError
                     ? _retry()
                     : ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: list.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 14),
-                        itemBuilder: (_, i) => ProductCard(product: list[i], width: 164),
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        itemBuilder: (_, i) => ProductCard(product: list[i], width: 158),
                       ),
           );
         }

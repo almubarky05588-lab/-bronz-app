@@ -1,15 +1,185 @@
-/// أيقونات برونز — خط أيقونات خاص (BronzIcons) مرسوم خطيًا بنفس أسلوب تصميم Figma.
-///
-/// الخط يُولَّد وقت البناء من ci/build_icons.py (fonts/BronzIcons.ttf) — نفس أسماء Phosphor
-/// حتى ما تتغير أي شاشة: regular = خط رفيع · bold = خط أعرض · fill = مصمت.
+/// أيقونات برونز — خط Phosphor الرسمي (MIT)، نفس أيقونات تصميم Figma.
+/// regular = خط · bold = خط أعرض · fill = مصمت.
 library phosphor_flutter;
 
 import 'package:flutter/widgets.dart';
 
 enum PhosphorIconsStyle { regular, thin, light, bold, fill, duotone }
 
-const _f = 'BronzIcons';
 const _p = 'phosphor_flutter';
+
+/// أيقونات ثابتة (تصلح داخل const).
+class Ph {
+  Ph._();
+  static const house = IconData(0xE2C2, fontFamily: 'Phosphor', fontPackage: _p);
+  static const houseFill = IconData(0xE2C2, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const houseBold = IconData(0xE2C2, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const squaresFour = IconData(0xE464, fontFamily: 'Phosphor', fontPackage: _p);
+  static const squaresFourFill = IconData(0xE464, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const squaresFourBold = IconData(0xE464, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const handbag = IconData(0xE29C, fontFamily: 'Phosphor', fontPackage: _p);
+  static const handbagFill = IconData(0xE29C, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const handbagBold = IconData(0xE29C, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const user = IconData(0xE4C2, fontFamily: 'Phosphor', fontPackage: _p);
+  static const userFill = IconData(0xE4C2, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const userBold = IconData(0xE4C2, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const magnifyingGlass = IconData(0xE30C, fontFamily: 'Phosphor', fontPackage: _p);
+  static const magnifyingGlassFill = IconData(0xE30C, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const magnifyingGlassBold = IconData(0xE30C, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const bell = IconData(0xE0CE, fontFamily: 'Phosphor', fontPackage: _p);
+  static const bellFill = IconData(0xE0CE, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const bellBold = IconData(0xE0CE, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const heart = IconData(0xE2A8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const heartFill = IconData(0xE2A8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const heartBold = IconData(0xE2A8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const caretLeft = IconData(0xE138, fontFamily: 'Phosphor', fontPackage: _p);
+  static const caretLeftFill = IconData(0xE138, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const caretLeftBold = IconData(0xE138, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const caretRight = IconData(0xE13A, fontFamily: 'Phosphor', fontPackage: _p);
+  static const caretRightFill = IconData(0xE13A, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const caretRightBold = IconData(0xE13A, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const caretDown = IconData(0xE136, fontFamily: 'Phosphor', fontPackage: _p);
+  static const caretDownFill = IconData(0xE136, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const caretDownBold = IconData(0xE136, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const plus = IconData(0xE3D4, fontFamily: 'Phosphor', fontPackage: _p);
+  static const plusFill = IconData(0xE3D4, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const plusBold = IconData(0xE3D4, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const minus = IconData(0xE32A, fontFamily: 'Phosphor', fontPackage: _p);
+  static const minusFill = IconData(0xE32A, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const minusBold = IconData(0xE32A, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const check = IconData(0xE182, fontFamily: 'Phosphor', fontPackage: _p);
+  static const checkFill = IconData(0xE182, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const checkBold = IconData(0xE182, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const trash = IconData(0xE4A6, fontFamily: 'Phosphor', fontPackage: _p);
+  static const trashFill = IconData(0xE4A6, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const trashBold = IconData(0xE4A6, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const truck = IconData(0xE4B4, fontFamily: 'Phosphor', fontPackage: _p);
+  static const truckFill = IconData(0xE4B4, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const truckBold = IconData(0xE4B4, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const sealCheck = IconData(0xE606, fontFamily: 'Phosphor', fontPackage: _p);
+  static const sealCheckFill = IconData(0xE606, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const sealCheckBold = IconData(0xE606, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const checkCircle = IconData(0xE184, fontFamily: 'Phosphor', fontPackage: _p);
+  static const checkCircleFill = IconData(0xE184, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const checkCircleBold = IconData(0xE184, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const lock = IconData(0xE2FA, fontFamily: 'Phosphor', fontPackage: _p);
+  static const lockFill = IconData(0xE2FA, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const lockBold = IconData(0xE2FA, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const lockSimple = IconData(0xE308, fontFamily: 'Phosphor', fontPackage: _p);
+  static const lockSimpleFill = IconData(0xE308, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const lockSimpleBold = IconData(0xE308, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const percent = IconData(0xE3B6, fontFamily: 'Phosphor', fontPackage: _p);
+  static const percentFill = IconData(0xE3B6, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const percentBold = IconData(0xE3B6, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const sparkle = IconData(0xE6A2, fontFamily: 'Phosphor', fontPackage: _p);
+  static const sparkleFill = IconData(0xE6A2, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const sparkleBold = IconData(0xE6A2, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const signOut = IconData(0xE42A, fontFamily: 'Phosphor', fontPackage: _p);
+  static const signOutFill = IconData(0xE42A, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const signOutBold = IconData(0xE42A, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const image = IconData(0xE2CA, fontFamily: 'Phosphor', fontPackage: _p);
+  static const imageFill = IconData(0xE2CA, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const imageBold = IconData(0xE2CA, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const imageBroken = IconData(0xE7A8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const imageBrokenFill = IconData(0xE7A8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const imageBrokenBold = IconData(0xE7A8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const wifiSlash = IconData(0xE4F2, fontFamily: 'Phosphor', fontPackage: _p);
+  static const wifiSlashFill = IconData(0xE4F2, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const wifiSlashBold = IconData(0xE4F2, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const package = IconData(0xE390, fontFamily: 'Phosphor', fontPackage: _p);
+  static const packageFill = IconData(0xE390, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const packageBold = IconData(0xE390, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const shareNetwork = IconData(0xE408, fontFamily: 'Phosphor', fontPackage: _p);
+  static const shareNetworkFill = IconData(0xE408, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const shareNetworkBold = IconData(0xE408, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const star = IconData(0xE46A, fontFamily: 'Phosphor', fontPackage: _p);
+  static const starFill = IconData(0xE46A, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const starBold = IconData(0xE46A, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const slidersHorizontal = IconData(0xE434, fontFamily: 'Phosphor', fontPackage: _p);
+  static const slidersHorizontalFill = IconData(0xE434, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const slidersHorizontalBold = IconData(0xE434, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const receipt = IconData(0xE3EC, fontFamily: 'Phosphor', fontPackage: _p);
+  static const receiptFill = IconData(0xE3EC, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const receiptBold = IconData(0xE3EC, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const chatCircle = IconData(0xE168, fontFamily: 'Phosphor', fontPackage: _p);
+  static const chatCircleFill = IconData(0xE168, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const chatCircleBold = IconData(0xE168, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const shieldCheck = IconData(0xE40C, fontFamily: 'Phosphor', fontPackage: _p);
+  static const shieldCheckFill = IconData(0xE40C, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const shieldCheckBold = IconData(0xE40C, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const x = IconData(0xE4F6, fontFamily: 'Phosphor', fontPackage: _p);
+  static const xFill = IconData(0xE4F6, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const xBold = IconData(0xE4F6, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const gift = IconData(0xE276, fontFamily: 'Phosphor', fontPackage: _p);
+  static const giftFill = IconData(0xE276, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const giftBold = IconData(0xE276, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const gearSix = IconData(0xE272, fontFamily: 'Phosphor', fontPackage: _p);
+  static const gearSixFill = IconData(0xE272, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const gearSixBold = IconData(0xE272, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const whatsappLogo = IconData(0xE5D0, fontFamily: 'Phosphor', fontPackage: _p);
+  static const whatsappLogoFill = IconData(0xE5D0, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const whatsappLogoBold = IconData(0xE5D0, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const bellRinging = IconData(0xE5E8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const bellRingingFill = IconData(0xE5E8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const bellRingingBold = IconData(0xE5E8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const bellSimple = IconData(0xE0D0, fontFamily: 'Phosphor', fontPackage: _p);
+  static const bellSimpleFill = IconData(0xE0D0, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const bellSimpleBold = IconData(0xE0D0, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const tag = IconData(0xE478, fontFamily: 'Phosphor', fontPackage: _p);
+  static const tagFill = IconData(0xE478, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const tagBold = IconData(0xE478, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const info = IconData(0xE2CE, fontFamily: 'Phosphor', fontPackage: _p);
+  static const infoFill = IconData(0xE2CE, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const infoBold = IconData(0xE2CE, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const identificationCard = IconData(0xE2C8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const identificationCardFill = IconData(0xE2C8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const identificationCardBold = IconData(0xE2C8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const arrowLeft = IconData(0xE058, fontFamily: 'Phosphor', fontPackage: _p);
+  static const arrowLeftFill = IconData(0xE058, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const arrowLeftBold = IconData(0xE058, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const arrowClockwise = IconData(0xE036, fontFamily: 'Phosphor', fontPackage: _p);
+  static const arrowClockwiseFill = IconData(0xE036, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const arrowClockwiseBold = IconData(0xE036, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const wallet = IconData(0xE68A, fontFamily: 'Phosphor', fontPackage: _p);
+  static const walletFill = IconData(0xE68A, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const walletBold = IconData(0xE68A, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const mapPin = IconData(0xE316, fontFamily: 'Phosphor', fontPackage: _p);
+  static const mapPinFill = IconData(0xE316, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const mapPinBold = IconData(0xE316, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const notePencil = IconData(0xE34C, fontFamily: 'Phosphor', fontPackage: _p);
+  static const notePencilFill = IconData(0xE34C, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const notePencilBold = IconData(0xE34C, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const pencilSimple = IconData(0xE3B4, fontFamily: 'Phosphor', fontPackage: _p);
+  static const pencilSimpleFill = IconData(0xE3B4, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const pencilSimpleBold = IconData(0xE3B4, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const phone = IconData(0xE3B8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const phoneFill = IconData(0xE3B8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const phoneBold = IconData(0xE3B8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const copy = IconData(0xE1CA, fontFamily: 'Phosphor', fontPackage: _p);
+  static const copyFill = IconData(0xE1CA, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const copyBold = IconData(0xE1CA, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const creditCard = IconData(0xE1D2, fontFamily: 'Phosphor', fontPackage: _p);
+  static const creditCardFill = IconData(0xE1D2, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const creditCardBold = IconData(0xE1D2, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const sealPercent = IconData(0xE60A, fontFamily: 'Phosphor', fontPackage: _p);
+  static const sealPercentFill = IconData(0xE60A, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const sealPercentBold = IconData(0xE60A, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const flower = IconData(0xE75E, fontFamily: 'Phosphor', fontPackage: _p);
+  static const flowerFill = IconData(0xE75E, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const flowerBold = IconData(0xE75E, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const xCircle = IconData(0xE4F8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const xCircleFill = IconData(0xE4F8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const xCircleBold = IconData(0xE4F8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const hourglassMedium = IconData(0xE2B8, fontFamily: 'Phosphor', fontPackage: _p);
+  static const hourglassMediumFill = IconData(0xE2B8, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const hourglassMediumBold = IconData(0xE2B8, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const chartBar = IconData(0xE150, fontFamily: 'Phosphor', fontPackage: _p);
+  static const chartBarFill = IconData(0xE150, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const chartBarBold = IconData(0xE150, fontFamily: 'PhosphorBold', fontPackage: _p);
+  static const export = IconData(0xEAF0, fontFamily: 'Phosphor', fontPackage: _p);
+  static const exportFill = IconData(0xEAF0, fontFamily: 'PhosphorFill', fontPackage: _p);
+  static const exportBold = IconData(0xEAF0, fontFamily: 'PhosphorBold', fontPackage: _p);
+}
 
 class PhosphorIcons {
   PhosphorIcons._();
@@ -17,162 +187,64 @@ class PhosphorIcons {
   static IconData _pick(PhosphorIconsStyle s, IconData r, IconData b, IconData f) =>
       s == PhosphorIconsStyle.fill ? f : (s == PhosphorIconsStyle.bold ? b : r);
 
-  static IconData house([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE900, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE901, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE902, fontFamily: _f, fontPackage: _p));
-
-  static IconData squaresFour([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE903, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE904, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE905, fontFamily: _f, fontPackage: _p));
-
-  static IconData handbag([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE906, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE907, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE908, fontFamily: _f, fontPackage: _p));
-
-  static IconData user([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE909, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE90A, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE90B, fontFamily: _f, fontPackage: _p));
-
-  static IconData magnifyingGlass([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE90C, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE90D, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE90E, fontFamily: _f, fontPackage: _p));
-
-  static IconData bell([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE90F, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE910, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE911, fontFamily: _f, fontPackage: _p));
-
-  static IconData heart([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE912, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE913, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE914, fontFamily: _f, fontPackage: _p));
-
-  static IconData caretLeft([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE915, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE916, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE917, fontFamily: _f, fontPackage: _p));
-
-  static IconData caretRight([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE918, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE919, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE91A, fontFamily: _f, fontPackage: _p));
-
-  static IconData plus([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE91B, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE91C, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE91D, fontFamily: _f, fontPackage: _p));
-
-  static IconData minus([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE91E, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE91F, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE920, fontFamily: _f, fontPackage: _p));
-
-  static IconData check([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE921, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE922, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE923, fontFamily: _f, fontPackage: _p));
-
-  static IconData trash([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE924, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE925, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE926, fontFamily: _f, fontPackage: _p));
-
-  static IconData truck([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE927, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE928, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE929, fontFamily: _f, fontPackage: _p));
-
-  static IconData sealCheck([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE92A, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE92B, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE92C, fontFamily: _f, fontPackage: _p));
-
-  static IconData checkCircle([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE92D, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE92E, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE92F, fontFamily: _f, fontPackage: _p));
-
-  static IconData lock([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE930, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE931, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE932, fontFamily: _f, fontPackage: _p));
-
-  static IconData percent([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE933, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE934, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE935, fontFamily: _f, fontPackage: _p));
-
-  static IconData sparkle([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE936, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE937, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE938, fontFamily: _f, fontPackage: _p));
-
-  static IconData signOut([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE939, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE93A, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE93B, fontFamily: _f, fontPackage: _p));
-
-  static IconData image([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE93C, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE93D, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE93E, fontFamily: _f, fontPackage: _p));
-
-  static IconData imageBroken([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE93F, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE940, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE941, fontFamily: _f, fontPackage: _p));
-
-  static IconData wifiSlash([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE942, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE943, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE944, fontFamily: _f, fontPackage: _p));
-
-  static IconData package([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE945, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE946, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE947, fontFamily: _f, fontPackage: _p));
-
-  static IconData share([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE948, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE949, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE94A, fontFamily: _f, fontPackage: _p));
-
-  static IconData star([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE94B, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE94C, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE94D, fontFamily: _f, fontPackage: _p));
-
-  static IconData sliders([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE94E, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE94F, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE950, fontFamily: _f, fontPackage: _p));
-
-  static IconData receipt([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE951, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE952, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE953, fontFamily: _f, fontPackage: _p));
-
-  static IconData chat([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE954, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE955, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE956, fontFamily: _f, fontPackage: _p));
-
-  static IconData shield([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE957, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE958, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE959, fontFamily: _f, fontPackage: _p));
-
-  static IconData x([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s,
-      const IconData(0xE95A, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE95B, fontFamily: _f, fontPackage: _p),
-      const IconData(0xE95C, fontFamily: _f, fontPackage: _p));
-
-  static IconData bellSimple([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => bell(s);
-
-  static IconData lockSimple([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => lock(s);
+  static IconData house([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.house, Ph.houseBold, Ph.houseFill);
+  static IconData squaresFour([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.squaresFour, Ph.squaresFourBold, Ph.squaresFourFill);
+  static IconData handbag([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.handbag, Ph.handbagBold, Ph.handbagFill);
+  static IconData user([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.user, Ph.userBold, Ph.userFill);
+  static IconData magnifyingGlass([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.magnifyingGlass, Ph.magnifyingGlassBold, Ph.magnifyingGlassFill);
+  static IconData bell([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.bell, Ph.bellBold, Ph.bellFill);
+  static IconData heart([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.heart, Ph.heartBold, Ph.heartFill);
+  static IconData caretLeft([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.caretLeft, Ph.caretLeftBold, Ph.caretLeftFill);
+  static IconData caretRight([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.caretRight, Ph.caretRightBold, Ph.caretRightFill);
+  static IconData caretDown([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.caretDown, Ph.caretDownBold, Ph.caretDownFill);
+  static IconData plus([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.plus, Ph.plusBold, Ph.plusFill);
+  static IconData minus([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.minus, Ph.minusBold, Ph.minusFill);
+  static IconData check([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.check, Ph.checkBold, Ph.checkFill);
+  static IconData trash([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.trash, Ph.trashBold, Ph.trashFill);
+  static IconData truck([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.truck, Ph.truckBold, Ph.truckFill);
+  static IconData sealCheck([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.sealCheck, Ph.sealCheckBold, Ph.sealCheckFill);
+  static IconData checkCircle([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.checkCircle, Ph.checkCircleBold, Ph.checkCircleFill);
+  static IconData lock([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.lock, Ph.lockBold, Ph.lockFill);
+  static IconData lockSimple([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.lockSimple, Ph.lockSimpleBold, Ph.lockSimpleFill);
+  static IconData percent([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.percent, Ph.percentBold, Ph.percentFill);
+  static IconData sparkle([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.sparkle, Ph.sparkleBold, Ph.sparkleFill);
+  static IconData signOut([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.signOut, Ph.signOutBold, Ph.signOutFill);
+  static IconData image([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.image, Ph.imageBold, Ph.imageFill);
+  static IconData imageBroken([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.imageBroken, Ph.imageBrokenBold, Ph.imageBrokenFill);
+  static IconData wifiSlash([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.wifiSlash, Ph.wifiSlashBold, Ph.wifiSlashFill);
+  static IconData package([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.package, Ph.packageBold, Ph.packageFill);
+  static IconData shareNetwork([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.shareNetwork, Ph.shareNetworkBold, Ph.shareNetworkFill);
+  static IconData share([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.shareNetwork, Ph.shareNetworkBold, Ph.shareNetworkFill);
+  static IconData star([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.star, Ph.starBold, Ph.starFill);
+  static IconData slidersHorizontal([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.slidersHorizontal, Ph.slidersHorizontalBold, Ph.slidersHorizontalFill);
+  static IconData sliders([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.slidersHorizontal, Ph.slidersHorizontalBold, Ph.slidersHorizontalFill);
+  static IconData receipt([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.receipt, Ph.receiptBold, Ph.receiptFill);
+  static IconData chat([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.chatCircle, Ph.chatCircleBold, Ph.chatCircleFill);
+  static IconData chatCircle([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.chatCircle, Ph.chatCircleBold, Ph.chatCircleFill);
+  static IconData shield([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.shieldCheck, Ph.shieldCheckBold, Ph.shieldCheckFill);
+  static IconData shieldCheck([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.shieldCheck, Ph.shieldCheckBold, Ph.shieldCheckFill);
+  static IconData x([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.x, Ph.xBold, Ph.xFill);
+  static IconData gift([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.gift, Ph.giftBold, Ph.giftFill);
+  static IconData gearSix([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.gearSix, Ph.gearSixBold, Ph.gearSixFill);
+  static IconData whatsappLogo([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.whatsappLogo, Ph.whatsappLogoBold, Ph.whatsappLogoFill);
+  static IconData bellRinging([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.bellRinging, Ph.bellRingingBold, Ph.bellRingingFill);
+  static IconData bellSimple([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.bellSimple, Ph.bellSimpleBold, Ph.bellSimpleFill);
+  static IconData tag([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.tag, Ph.tagBold, Ph.tagFill);
+  static IconData info([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.info, Ph.infoBold, Ph.infoFill);
+  static IconData identificationCard([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.identificationCard, Ph.identificationCardBold, Ph.identificationCardFill);
+  static IconData arrowLeft([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.arrowLeft, Ph.arrowLeftBold, Ph.arrowLeftFill);
+  static IconData arrowClockwise([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.arrowClockwise, Ph.arrowClockwiseBold, Ph.arrowClockwiseFill);
+  static IconData wallet([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.wallet, Ph.walletBold, Ph.walletFill);
+  static IconData mapPin([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.mapPin, Ph.mapPinBold, Ph.mapPinFill);
+  static IconData notePencil([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.notePencil, Ph.notePencilBold, Ph.notePencilFill);
+  static IconData pencilSimple([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.pencilSimple, Ph.pencilSimpleBold, Ph.pencilSimpleFill);
+  static IconData phone([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.phone, Ph.phoneBold, Ph.phoneFill);
+  static IconData copy([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.copy, Ph.copyBold, Ph.copyFill);
+  static IconData creditCard([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.creditCard, Ph.creditCardBold, Ph.creditCardFill);
+  static IconData sealPercent([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.sealPercent, Ph.sealPercentBold, Ph.sealPercentFill);
+  static IconData flower([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.flower, Ph.flowerBold, Ph.flowerFill);
+  static IconData xCircle([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.xCircle, Ph.xCircleBold, Ph.xCircleFill);
+  static IconData hourglassMedium([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.hourglassMedium, Ph.hourglassMediumBold, Ph.hourglassMediumFill);
+  static IconData chartBar([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.chartBar, Ph.chartBarBold, Ph.chartBarFill);
+  static IconData export([PhosphorIconsStyle s = PhosphorIconsStyle.regular]) => _pick(s, Ph.export, Ph.exportBold, Ph.exportFill);
 }
