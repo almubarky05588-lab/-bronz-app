@@ -16,7 +16,7 @@ DATA=$(xcrun simctl get_app_container "$UDID" sa.almubarky.bronz data); mkdir -p
 shot(){ xcrun simctl io "$UDID" screenshot /tmp/s.png >/dev/null; sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out "/tmp/o/$1.jpg" >/dev/null; }
 ok=0
 for k in $(seq 1 4); do
-  for j in $(seq 1 8); do sleep 12; shot 00; [ $(stat -f%z /tmp/o/00.jpg) -gt 110000 ] && { ok=1; break; }; done
+  for j in $(seq 1 8); do sleep 12; shot 00; [ $(stat -f%z /tmp/o/00.jpg) -gt 135000 ] && { ok=1; break; }; done
   [ $ok = 1 ] && break
   cp /tmp/o/00.jpg /tmp/o/diag$k.jpg
   xcrun simctl terminate "$UDID" sa.almubarky.bronz; sleep 2

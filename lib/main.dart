@@ -111,7 +111,16 @@ class _LaunchState extends State<_Launch> with WidgetsBindingObserver {
     final started = DateTime.now();
     var storeReady = false;
     try {
-      await StoreBridge.instance.waitReady(seconds: kScreenshots ? 180 : 12);
+      for (var n = 0;; n++) {
+        try {
+          await StoreBridge.instance.waitReady(seconds: kScreenshots ? 40 : 12);
+          break;
+        } catch (e) {
+          gDiag += ' [$n ${DateTime.now().difference(started).inSeconds}s $e]';
+          if (!kScreenshots || n > 20) rethrow;
+          await Future.delayed(const Duration(seconds: 2));
+        }
+      }
       storeReady = true;
       if (mounted) setState(() => _storeReady = true);
       await Future.delayed(const Duration(milliseconds: 1100));
@@ -179,6 +188,8 @@ class _LaunchState extends State<_Launch> with WidgetsBindingObserver {
   }
 }
 
+String gDiag = '';
+
 class _Diag extends StatefulWidget {
   const _Diag();
   @override
@@ -195,7 +206,7 @@ class _DiagState extends State<_Diag> {
       try {
         final r = await StoreBridge.instance.controller.runJavaScriptReturningResult(
             "location.href+' | '+document.title+' | '+document.readyState+' | salla='+(typeof salla)+' | '+(document.body?document.body.innerText.slice(0,600):'nobody')");
-        if (mounted) setState(() => t = '$r');
+        if (mounted) setState(() => t = '$gDiag\n$r');
       } catch (e) {
         if (mounted) setState(() => t = 'ERR $e');
       }
