@@ -72,6 +72,10 @@ export default {
       if (url.pathname === '/key' && req.method === 'POST') return await saveKey(req, env);
       if (url.pathname === '/watch' && req.method === 'POST') return await watch(req, env);
       if (url.pathname === '/auto' && req.method === 'GET') return await autoStatus(env);
+      if (url.pathname === '/aff/request' && req.method === 'POST') return await affRequest(req, env);
+      if (url.pathname === '/aff/status' && req.method === 'GET') return await affStatus(env, url);
+      if (url.pathname === '/aff/list' && req.method === 'GET') return await affList(req, env);
+      if (url.pathname === '/aff/decide' && req.method === 'POST') return await affDecide(req, env);
     } catch (e) {
       return json({ error: String(e) }, 500);
     }
@@ -698,6 +702,89 @@ async function ogImage(url) {
     return m ? m[1].replace(/&amp;/g, '&') : '';
   };
   return json({ image: meta('og:image'), title: meta('og:title') });
+}
+
+// ───────── التسويق بالعمولة ─────────
+// العميل يطلب من التطبيق ← يظهر في اللوحة ← نعتمده بكود الكوبون ورابط لوحة المسوّق من سلة ← يوصله إشعار
+
+const affKey = (cid) => 'aff:' + cid;
+async function affIndex(env) {
+  try { return JSON.parse((await env.CONFIG.get('aff:index')) || '[]'); } catch { return []; }
+}
+
+async function affRequest(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const cid = str(b.cid, 20).replace(/\D/g, '');
+  if (!cid) return json({ error: 'سجّل دخولك أول' }, 400);
+  const old = JSON.parse((await env.CONFIG.get(affKey(cid))) || 'null');
+  if (old && (old.status === 'pending' || old.status === 'ready')) return json(affPublic(old));
+  const rec = { cid, name: str(b.name, 60), phone: str(b.phone, 20), status: 'pending', at: Date.now() };
+  await env.CONFIG.put(affKey(cid), JSON.stringify(rec));
+  const idx = (await affIndex(env)).filter((x) => x !== cid);
+  idx.unshift(cid);
+  await env.CONFIG.put('aff:index', JSON.stringify(idx.slice(0, 500)));
+  return json(affPublic(rec));
+}
+
+function affPublic(r) {
+  if (!r) return { status: 'none' };
+  return r.status === 'ready' ? { status: 'ready', code: r.code, link: r.link } : { status: r.status };
+}
+
+async function affStatus(env, url) {
+  const cid = (url.searchParams.get('cid') || '').replace(/\D/g, '');
+  if (!cid) return json({ status: 'none' });
+  const r = JSON.parse((await env.CONFIG.get(affKey(cid))) || 'null');
+  return json(affPublic(r), 200, { 'cache-control': 'no-store' });
+}
+
+async function affList(req, env) {
+  if (!(await pinOk(env, req.headers.get('x-pin')))) return json({ error: 'الرمز السري غير صحيح' }, 403);
+  const idx = await affIndex(env);
+  const out = [];
+  for (const cid of idx.slice(0, 200)) {
+    const r = JSON.parse((await env.CONFIG.get(affKey(cid))) || 'null');
+    if (r) out.push(r);
+  }
+  return json({ items: out }, 200, { 'cache-control': 'no-store' });
+}
+
+async function affDecide(req, env) {
+  if (!(await pinOk(env, req.headers.get('x-pin')))) return json({ error: 'الرمز السري غير صحيح' }, 403);
+  const b = await req.json().catch(() => ({}));
+  const cid = str(b.cid, 20).replace(/\D/g, '');
+  const r = JSON.parse((await env.CONFIG.get(affKey(cid))) || 'null');
+  if (!r) return json({ error: 'الطلب غير موجود' }, 404);
+  let push;
+  if (b.action === 'approve') {
+    const code = str(b.code, 40).trim();
+    let link = str(b.link, 500).trim();
+    if (!code) return json({ error: 'اكتب كود الكوبون' }, 400);
+    if (link && !/^https?:\/\//.test(link)) link = 'https://' + link;
+    Object.assign(r, { status: 'ready', code, link, doneAt: Date.now() });
+    push = { title: 'كوبونك جاهز 🎉', body: 'كوبون التسويق ' + code + ' صار جاهز. شاركه واربح من كل طلب 💰' };
+  } else if (b.action === 'reject') {
+    Object.assign(r, { status: 'rejected', doneAt: Date.now() });
+    push = { title: 'طلب التسويق بالعمولة', body: 'ما تمت الموافقة على طلبك حاليًا، تقدر تطلب مرة ثانية لاحقًا' };
+  } else if (b.action === 'reset') {
+    Object.assign(r, { status: 'pending', code: '', link: '' });
+  } else return json({ error: 'إجراء غير معروف' }, 400);
+  await env.CONFIG.put(affKey(cid), JSON.stringify(r));
+  let sent = 0;
+  if (push) {
+    const key = await osKey(env);
+    if (key) {
+      try {
+        const res = await osSend(key, {
+          app_id: APP_ID, target_channel: 'push',
+          headings: { en: push.title, ar: push.title }, contents: { en: push.body, ar: push.body },
+          include_aliases: { external_id: [cid] }, data: { affiliate: '1' },
+        });
+        sent = (res && res.out && res.out.recipients) || 0;
+      } catch {}
+    }
+  }
+  return json({ ok: true, item: r, sent });
 }
 
 // ───────── الإشعارات ─────────

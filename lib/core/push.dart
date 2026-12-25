@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../screens/cart_screen.dart';
 import '../screens/wallet_screen.dart';
+import '../screens/affiliate_screen.dart';
 import '../screens/category_screen.dart';
 import '../screens/orders_screen.dart';
 import '../screens/product_screen.dart';
@@ -120,6 +121,10 @@ class Push {
           ),
         ),
       ));
+      return;
+    }
+    if (d['affiliate'] != null) {
+      nav.push(MaterialPageRoute(builder: (_) => const AffiliateScreen()));
       return;
     }
     if (d['wallet'] != null) {

@@ -156,6 +156,12 @@ textarea{resize:none;min-height:86px;line-height:1.6}
     <button class="btn" id="send">إرسال الإشعار</button>
     <div id="res"></div>
     <div class="card" style="margin-top:14px">
+      <div class="h">🤝 طلبات التسويق بالعمولة <span id="affCount" class="hint"></span></div>
+      <p class="hint" style="margin-bottom:10px">أنشئ للعميل كوبون تسويق من سلة (التسويق ← التسويق بالعمولة)، ثم اكتب الكود ورابط لوحة المسوّق هنا واضغط «اعتماد وإرسال» — يوصله إشعار وتظهر بياناته في التطبيق.</p>
+      <button class="btn2" id="affLoad" style="width:100%">عرض الطلبات</button>
+      <div id="affList" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
       <div class="h">💰 إشعار رصيد المحفظة</div>
       <p class="hint" style="margin-bottom:10px">أضف الرصيد للعميل من لوحة سلة أولًا، ثم اكتب جواله والمبلغ هنا — يوصله إشعار فوري، ولما يضغطه تفتح محفظته في التطبيق.</p>
       <input id="wPhone" dir="ltr" inputmode="tel" placeholder="جوال العميل: 05xxxxxxxx">
@@ -300,6 +306,50 @@ function syncKey() {
   fetch('/key', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: LS.get(KEY) }) })
     .catch(function () {}).then(loadAuto);
 }
+function affLoad() {
+  var pin = askPin(); if (!pin) return toast('لازم الرمز السري');
+  $('affList').innerHTML = '<p class="hint">جاري التحميل…</p>';
+  fetch('/aff/list', { headers: { 'x-pin': pin } }).then(function (r) { return r.json(); }).then(function (o) {
+    if (o.error) { $('affList').innerHTML = ''; return toast(o.error); }
+    var items = o.items || [], box = $('affList'); box.innerHTML = '';
+    var pend = items.filter(function (x) { return x.status === 'pending'; }).length;
+    $('affCount').textContent = pend ? '(' + pend + ' جديد)' : '';
+    if (!items.length) { box.appendChild(el('p', 'hint', 'ما فيه طلبات للحين')); return; }
+    var ST = { pending: '⏳ جديد', ready: '✅ معتمد', rejected: '✕ مرفوض' };
+    items.forEach(function (it) {
+      var c = el('div'); c.style.cssText = 'border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:8px';
+      var d = new Date(it.at);
+      c.appendChild(el('div', '', (it.name || 'عميل') + ' · ' + (ST[it.status] || it.status)));
+      c.lastChild.style.fontWeight = '700';
+      c.appendChild(el('p', 'hint', (it.phone || '—') + ' · رقم العميل ' + it.cid + ' · ' + d.toLocaleDateString('ar-SA')));
+      if (it.status === 'ready') {
+        c.appendChild(el('p', 'hint', 'الكوبون: ' + it.code + (it.link ? ' · فيه رابط لوحة' : '')));
+      }
+      var code = el('input'); code.dir = 'ltr'; code.placeholder = 'كود الكوبون'; code.value = it.code || ''; code.style.marginTop = '8px';
+      var link = el('input'); link.dir = 'ltr'; link.placeholder = 'رابط لوحة المسوّق من سلة'; link.value = it.link || ''; link.style.marginTop = '8px';
+      c.appendChild(code); c.appendChild(link);
+      var row = el('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+      var ok = el('button', 'btn', it.status === 'ready' ? 'تحديث وإرسال' : 'اعتماد وإرسال'); ok.style.padding = '11px';
+      var no = el('button', 'btn2', 'رفض');
+      row.appendChild(ok); if (it.status !== 'rejected') row.appendChild(no); c.appendChild(row);
+      function decide(action) {
+        ok.disabled = no.disabled = true;
+        fetch('/aff/decide', { method: 'POST', headers: { 'content-type': 'application/json', 'x-pin': pin },
+          body: JSON.stringify({ cid: it.cid, action: action, code: code.value.trim(), link: link.value.trim() }) })
+          .then(function (r) { return r.json(); })
+          .then(function (o) {
+            if (o.error) { toast(o.error); ok.disabled = no.disabled = false; return; }
+            toast(action === 'approve' ? (o.sent ? '✅ انرسل للعميل' : '✅ انحفظ — يظهر له لما يفتح التطبيق') : 'تم الرفض');
+            affLoad();
+          })
+          .catch(function () { toast('تعذّر الحفظ'); ok.disabled = no.disabled = false; });
+      }
+      ok.onclick = function () { if (!code.value.trim()) return toast('اكتب كود الكوبون'); decide('approve'); };
+      no.onclick = function () { decide('reject'); };
+      box.appendChild(c);
+    });
+  }).catch(function () { $('affList').innerHTML = ''; toast('تعذّر التحميل'); });
+}
 function sendWallet() {
   var phone = $('wPhone').value.replace(/\D/g, '');
   var amount = $('wAmount').value.trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
@@ -332,6 +382,7 @@ function loadAuto() {
 }
 $('saveKey').onclick = function () { var k = $('keyIn').value.trim(); if (!k) return; LS.set(KEY, k); showKey(); };
 $('wSend').onclick = sendWallet;
+$('affLoad').onclick = affLoad;
 $('resetKey').onclick = function () { if (confirm('تبي تغيّر مفتاح OneSignal؟')) { LS.del(KEY); $('keyIn').value = ''; showKey(); } };
 var hints = {
   order: ['رقم الطلب', 'رقم الطلب الداخلي في سلة (من رابط صفحة الطلب).'],

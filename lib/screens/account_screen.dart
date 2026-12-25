@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../core/order_watch.dart';
 import '../widgets/common.dart';
 import 'wallet_screen.dart';
+import 'affiliate_screen.dart';
 import '../widgets/motion.dart';
 import '../widgets/product_card.dart';
 import 'login_screen.dart';
@@ -205,6 +206,18 @@ class _AccountScreenState extends State<AccountScreen> {
               title: 'محفظتي',
               subtitle: 'رصيدك في برونز وحركاته',
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())),
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // ─── التسويق بالعمولة ───
+          FadeSlideIn(
+            order: 2,
+            child: _MenuCard(
+              icon: Icons.local_offer_outlined,
+              title: 'التسويق بالعمولة',
+              subtitle: 'كوبون باسمك وعمولة على كل طلب',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AffiliateScreen())),
             ),
           ),
           const SizedBox(height: 26),
