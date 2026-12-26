@@ -61,7 +61,10 @@ class StoreApi {
   static Future<List<Product>> _page(String key, int page, Future<dynamic> Function() first) async {
     final dynamic res;
     final known = page > 1 ? _next['$key|$page'] : null;
-    if (known == '') return const []; // وصلنا لآخر صفحة
+    if (known == '') {
+      _next['$key|${page + 1}'] = ''; // وصلنا لآخر صفحة — واللي بعدها كذلك
+      return const [];
+    }
     res = known != null ? await _b.get(known) : await first();
     final n = _nextUrl(res);
     if (n != null) _next['$key|${page + 1}'] = n;

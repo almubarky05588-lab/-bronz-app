@@ -76,5 +76,31 @@ StoreCategory? findCategory(int id) {
   return null;
 }
 
+/// أقسام المتجر اللي يقصدها عنوان قائمة في الرئيسية (مثل «عطور رجالية» أو «الماسكرا والرموش»).
+List<StoreCategory> categoriesForTitle(String title) {
+  final t = title.trim();
+  for (final c in allCategories) {
+    if (c.name == t) return [c];
+    for (final s in c.children) {
+      if (s.name == t) return [s];
+    }
+  }
+  bool has(String w) => t.contains(w);
+  if (has('رجالي')) return const [menPerfumes];
+  if (has('نسائي')) return const [womenPerfumes];
+  if (has('للجنسين')) return const [unisexPerfumes];
+  final mascara = has('ماسكرا') || has('مسكرا');
+  if (mascara || has('رموش')) {
+    return [
+      if (mascara) findCategory(1723150419)!,
+      if (has('رموش')) lashes,
+    ];
+  }
+  if (has('تجميل') || has('مكياج')) return const [cosmetics];
+  if (has('عناية')) return const [care];
+  if (has('عدسات')) return const [lenses];
+  return const [];
+}
+
 /// العيّنات (البوكس أول) — قسم «جرّب قبل ما تشتري».
 const sampleProductIds = <int>[1881540539, 1666543021, 253275055, 1491454632, 542193332, 859455164];
