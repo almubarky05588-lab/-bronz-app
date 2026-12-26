@@ -6,9 +6,6 @@ import '../core/theme.dart';
 import 'common.dart';
 import 'product_card.dart';
 
-String gCount = '';
-ScrollController? gGrid;
-
 typedef PageLoader = Future<List<Product>> Function(int page);
 
 class ProductGrid extends StatefulWidget {
@@ -32,7 +29,6 @@ class _ProductGridState extends State<ProductGrid> {
   @override
   void initState() {
     super.initState();
-    gGrid = _scroll;
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 600) _load();
     });
@@ -95,7 +91,7 @@ class _ProductGridState extends State<ProductGrid> {
       return _withHeader(EmptyView(icon: PhosphorIcons.package(), message: 'لا توجد منتجات هنا حاليًا'));
     }
     final skeleton = _items.isEmpty && _loading;
-    return Stack(children: [Positioned.fill(child: RefreshIndicator(
+    return RefreshIndicator(
       color: BronzColors.ink,
       onRefresh: _refresh,
       child: CustomScrollView(
@@ -138,6 +134,6 @@ class _ProductGridState extends State<ProductGrid> {
           ),
         ],
       ),
-    )), Positioned(bottom: 60, left: 20, child: ColoredBox(color: Colors.yellow, child: Text('${_items.length} منتج · صفحة $_page · ${_done ? 'انتهى' : 'فيه زيادة'}', style: const TextStyle(fontSize: 22, color: Colors.black))))]);
+    );
   }
 }

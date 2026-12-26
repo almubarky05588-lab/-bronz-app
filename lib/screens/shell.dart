@@ -1,8 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import '../widgets/product_grid.dart';
-import '../widgets/product_rail.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -68,28 +66,49 @@ class _ShellState extends State<Shell> {
     final nav = navigatorKey.currentState;
     if (nav == null || allCategories.isEmpty) return;
     final c = allCategories.first;
-    const titles = ['عطور رجالية', 'عطور نسائية', 'عطور للجنسين', 'الماسكرا والرموش', 'الأكثر مبيعا', 'العدسات اللاصقة', 'مستحضرات عناية', 'مستحضرات تجميل', 'الأعلى تقييماً من عملائنا'];
-    nav.popUntil((r) => r.isFirst);
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (step > titles.length) return;
-    gCount = '${titles[step - 1]}: لا يوجد زر';
-    void visit(Element e) {
-      final w = e.widget;
-      if (w is SectionHeader && w.title == titles[step - 1] && w.onMore != null) {
-        gCount = 'فتح';
-        w.onMore!();
-        return;
-      }
-      e.visitChildren(visit);
-    }
-    (context as Element).visitChildren(visit);
-    if (gCount != 'فتح') {
-      homeScroll.jumpTo(homeScroll.position.maxScrollExtent * .8);
-      return;
-    }
-    for (var i = 0; i < 4; i++) {
-      await Future.delayed(const Duration(milliseconds: 2500));
-      gGrid?.jumpTo(gGrid!.position.maxScrollExtent);
+    switch (step) {
+      case 1:
+        setState(() => _index = 1);
+      case 2:
+        nav.push(MaterialPageRoute(builder: (_) => CategoryScreen(category: c)));
+      case 3:
+        try {
+          final list = await StoreApi.byCategory(c.id);
+          final p = list.where((x) => x.image.isNotEmpty).toList();
+          if (p.isNotEmpty) nav.push(MaterialPageRoute(builder: (_) => ProductScreen(product: p.first)));
+        } catch (_) {}
+      case 4:
+        nav.popUntil((r) => r.isFirst);
+        setState(() => _index = 4);
+      // خطوات معاينة إضافية (ما يستخدمها تصوير المتجر)
+      case 5:
+        setState(() => _index = 2);
+      case 6:
+        try {
+          final l = (await StoreApi.byCategory(womenPerfumes.id)).where((x) => x.available).take(2);
+          for (final p in l) {
+            Cart.instance.add(p);
+          }
+        } catch (_) {}
+        setState(() => _index = 3);
+      case 7:
+        nav.push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+      case 8:
+        nav.push(MaterialPageRoute(builder: (_) => const SearchScreen()));
+      case 9:
+        nav.push(MaterialPageRoute(builder: (_) => const ScentFinderScreen()));
+      case 10:
+        nav.push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+      case 11:
+        nav.popUntil((r) => r.isFirst);
+        if (mounted) GiftSheet.show(context);
+      case 12:
+      case 13:
+      case 14:
+        nav.popUntil((r) => r.isFirst);
+        setState(() => _index = 0);
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (homeScroll.hasClients) homeScroll.jumpTo(740.0 * (step - 11));
     }
   }
 
