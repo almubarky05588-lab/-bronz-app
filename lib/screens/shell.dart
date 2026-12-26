@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../widgets/v3.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -66,49 +68,38 @@ class _ShellState extends State<Shell> {
     final nav = navigatorKey.currentState;
     if (nav == null || allCategories.isEmpty) return;
     final c = allCategories.first;
+    T? find<T extends Widget>(bool Function(T) ok) {
+      T? r;
+      void v(Element e) {
+        final w = e.widget;
+        if (w is T && ok(w)) r = w;
+        e.visitChildren(v);
+      }
+      WidgetsBinding.instance.rootElement!.visitChildren(v);
+      return r;
+    }
     switch (step) {
       case 1:
-        setState(() => _index = 1);
-      case 2:
-        nav.push(MaterialPageRoute(builder: (_) => CategoryScreen(category: c)));
-      case 3:
-        try {
-          final list = await StoreApi.byCategory(c.id);
-          final p = list.where((x) => x.image.isNotEmpty).toList();
-          if (p.isNotEmpty) nav.push(MaterialPageRoute(builder: (_) => ProductScreen(product: p.first)));
-        } catch (_) {}
-      case 4:
-        nav.popUntil((r) => r.isFirst);
-        setState(() => _index = 4);
-      // خطوات معاينة إضافية (ما يستخدمها تصوير المتجر)
-      case 5:
-        setState(() => _index = 2);
-      case 6:
-        try {
-          final l = (await StoreApi.byCategory(womenPerfumes.id)).where((x) => x.available).take(2);
-          for (final p in l) {
-            Cart.instance.add(p);
-          }
-        } catch (_) {}
+        final l = (await StoreApi.byCategory(womenPerfumes.id)).where((x) => x.available).take(1);
+        for (final p in l) {
+          Cart.instance.add(p);
+        }
         setState(() => _index = 3);
-      case 7:
-        nav.push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
-      case 8:
-        nav.push(MaterialPageRoute(builder: (_) => const SearchScreen()));
-      case 9:
-        nav.push(MaterialPageRoute(builder: (_) => const ScentFinderScreen()));
-      case 10:
-        nav.push(MaterialPageRoute(builder: (_) => const LoginScreen()));
-      case 11:
-        nav.popUntil((r) => r.isFirst);
+      case 2:
+      case 4:
         if (mounted) GiftSheet.show(context);
-      case 12:
-      case 13:
-      case 14:
-        nav.popUntil((r) => r.isFirst);
-        setState(() => _index = 0);
-        await Future.delayed(const Duration(milliseconds: 300));
-        if (homeScroll.hasClients) homeScroll.jumpTo(740.0 * (step - 11));
+      case 3:
+        find<FloatCircle>((w) => w.icon == Ph.x)!.onTap(); // زر الإغلاق
+      case 5: // سحب من المقبض للأسفل
+        final g = GestureBinding.instance;
+        final x = MediaQuery.sizeOf(context).width / 2;
+        final y = MediaQuery.sizeOf(context).height * .1 + 24;
+        g.handlePointerEvent(PointerDownEvent(pointer: 9, position: Offset(x, y)));
+        for (var i = 1; i <= 20; i++) {
+          await Future.delayed(const Duration(milliseconds: 16));
+          g.handlePointerEvent(PointerMoveEvent(pointer: 9, position: Offset(x, y + i * 25), delta: const Offset(0, 25)));
+        }
+        g.handlePointerEvent(PointerUpEvent(pointer: 9, position: Offset(x, y + 500)));
     }
   }
 

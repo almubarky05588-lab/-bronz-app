@@ -24,7 +24,7 @@ for k in $(seq 1 4); do
 done
 sleep 25; shot 00
 if [ $ok = 0 ]; then curl -sL -m 20 -o /tmp/p.html -w '%{http_code} %{size_download}\n' https://bronz-sa.com > /tmp/o/curl.txt; head -c 1500 /tmp/p.html >> /tmp/o/curl.txt; exit 0; fi
-for i in 01 02 03 04 05 06 07 08 09; do echo $((10#$i)) > "$DATA/tmp/bronz_step"; sleep 17; [ $i = 02 ] && sleep 12; shot $i; done
+for i in 01 02 03 04 05; do echo $((10#$i)) > "$DATA/tmp/bronz_step"; sleep 17; [ $i = 02 ] && sleep 12; shot $i; done
 grep -vE "^\s*$" /tmp/app.log | grep -iE "exception|overflow|error|RenderFlex|dart:" | sort | uniq -c | head -80 > /tmp/o/log.txt
 
 tail -60 /tmp/app.log > /tmp/o/app.txt
