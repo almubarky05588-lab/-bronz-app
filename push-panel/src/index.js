@@ -71,6 +71,8 @@ export default {
       if (url.pathname === '/send' && req.method === 'POST') return await send(req, env);
       if (url.pathname === '/key' && req.method === 'POST') return await saveKey(req, env);
       if (url.pathname === '/watch' && req.method === 'POST') return await watch(req, env);
+      if (url.pathname === '/orders/watch' && req.method === 'POST') return await orderWatch(req, env);
+      if (url.pathname === '/orders/unwatch' && req.method === 'POST') return await orderUnwatch(req, env);
       if (url.pathname === '/auto' && req.method === 'GET') return await autoStatus(env);
       if (url.pathname === '/aff/request' && req.method === 'POST') return await affRequest(req, env);
       if (url.pathname === '/aff/status' && req.method === 'GET') return await affStatus(env, url);
@@ -84,8 +86,13 @@ export default {
     });
   },
 
+  // كل 5 دقائق: حالات طلبات العملاء
   // كل ساعة: تذكير السلال المتروكة + فحص المنتجات اللي طلب العملاء التنبيه عند توفّرها
   async scheduled(event, env, ctx) {
+    if (event.cron === '*/5 * * * *') {
+      ctx.waitUntil(orderCheck(env, event.scheduledTime));
+      return;
+    }
     ctx.waitUntil(Promise.allSettled([cartReminders(env, event.scheduledTime), stockCheck(env)]));
   },
 };
@@ -980,6 +987,153 @@ async function stockCheck(env) {
   if (log.length) await env.CONFIG.put('auto:stock', JSON.stringify({ at: now, sent: log }));
 }
 
+// ───────── إشعار تغيّر حالة الطلب ─────────
+// التطبيق يسجّل العميل اللي عنده طلب جاري (رمز دخوله للمتجر + جواله)، واللوحة تفحص طلباته
+// كل 5 دقائق وترسل له كل تغيير. الرمز ينحذف أول ما تخلص طلباته أو يسجّل خروج أو ينتهي.
+
+const OW = 'ow:';
+const OW_BATCH = 40; // حد الطلبات الخارجية لكل تشغيل
+const OW_TTL = 60 * 86400;
+const FINAL = ['delivered', 'canceled', 'cancelled', 'restored', 'deleted', 'refunded'];
+
+function jwt(token) {
+  try {
+    const p = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(p + '='.repeat((4 - (p.length % 4)) % 4))) || {};
+  } catch {
+    return {};
+  }
+}
+
+const owKey = async (token) => {
+  const c = jwt(token);
+  return c.sub ? OW + (await sha('ow:' + c.sub)).slice(0, 40) : '';
+};
+
+/** طلبات العميل الأخيرة: { status, orders } — orders = null لو ما قدرنا نقراها. */
+async function customerOrders(token) {
+  try {
+    const r = await fetch('https://api.salla.dev/store/v1/orders', {
+      headers: { Authorization: 'Bearer ' + token, 'Store-Identifier': STORE_ID, 'Accept-Language': 'ar', accept: 'application/json' },
+    });
+    if (!r.ok) return { status: r.status, orders: null };
+    const b = (await r.json()) || {};
+    const list = Array.isArray(b.data) ? b.data : (b.data && Array.isArray(b.data.data) ? b.data.data : null);
+    if (!list) return { status: r.status, orders: null };
+    return {
+      status: r.status,
+      orders: list.slice(0, 15).map((o) => {
+        const st = o.status && typeof o.status === 'object' ? o.status : {};
+        const d = o.created_at || (o.date && typeof o.date === 'object' ? o.date.date : o.date) || '';
+        const at = typeof d === 'number' ? d * 1000 : Date.parse(String(d).slice(0, 10));
+        return {
+          id: String(o.id || ''),
+          number: String(o.reference_id || o.id || ''),
+          name: String((st.customized && st.customized.name) || st.name || '').trim(),
+          slug: String(st.slug || '').toLowerCase(),
+          at: Number.isFinite(at) ? at : Date.now(),
+        };
+      }).filter((o) => o.id && o.name),
+    };
+  } catch {
+    return { status: 0, orders: null };
+  }
+}
+
+/** طلب لسا جاري (وعمره أقل من 60 يوم). */
+const isOpen = (o) => !FINAL.includes(o.slug) && Date.now() - o.at < OW_TTL * 1000;
+const seenOf = (orders) => Object.fromEntries(orders.map((o) => [o.id, o.slug + '|' + o.name]));
+
+async function owGet(env, k) {
+  try { return JSON.parse((await env.CONFIG.get(k)) || 'null'); } catch { return null; }
+}
+
+async function orderWatch(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const token = String(b.token || '').trim();
+  const sub = String(b.sub || '').trim();
+  if (token.length > 4000 || !/^[0-9a-f-]{20,64}$/i.test(sub)) return json({ error: 'بيانات ناقصة' }, 400);
+  const k = await owKey(token);
+  if (!k) return json({ error: 'بيانات ناقصة' }, 400);
+  const r = await customerOrders(token); // سلة تتأكد من الرمز
+  if (!r.orders) {
+    await env.CONFIG.put('auto:orders_err', JSON.stringify({ at: Date.now(), status: r.status }));
+    return json({ error: 'تعذّر قراءة الطلبات', status: r.status }, 502);
+  }
+  if (!r.orders.some(isOpen)) {
+    await env.CONFIG.delete(k);
+    return json({ ok: true, open: 0 });
+  }
+  const old = await owGet(env, k);
+  const subs = [...new Set([...((old && old.subs) || []), sub])].slice(-5);
+  await env.CONFIG.put(k, JSON.stringify({ token, subs, seen: seenOf(r.orders) }), { expirationTtl: OW_TTL });
+  return json({ ok: true, open: r.orders.filter(isOpen).length });
+}
+
+async function orderUnwatch(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const k = await owKey(String(b.token || ''));
+  const sub = String(b.sub || '');
+  const e = k ? await owGet(env, k) : null;
+  // لازم يكون الجوال نفسه مسجّل عندنا
+  if (e && e.subs.includes(sub)) {
+    e.subs = e.subs.filter((x) => x !== sub);
+    if (e.subs.length) await env.CONFIG.put(k, JSON.stringify(e), { expirationTtl: OW_TTL });
+    else await env.CONFIG.delete(k);
+  }
+  return json({ ok: true });
+}
+
+async function orderCheck(env, when) {
+  const key = await osKey(env);
+  if (!key) return;
+  const keys = [];
+  let cursor;
+  do {
+    const l = await env.CONFIG.list({ prefix: OW, cursor });
+    keys.push(...l.keys.map((x) => x.name));
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  if (!keys.length) return;
+  // لو العملاء أكثر من حد التشغيل الواحد نفحصهم على دفعات بالدور
+  const batches = Math.ceil(keys.length / OW_BATCH);
+  const n = Math.floor((when || Date.now()) / 300000) % batches;
+  const sent = [];
+  for (const k of keys.slice(n * OW_BATCH, (n + 1) * OW_BATCH)) {
+    try {
+      const e = await owGet(env, k);
+      if (!e) continue;
+      const r = await customerOrders(e.token);
+      if (r.status === 401 || r.status === 403) { await env.CONFIG.delete(k); continue; } // انتهى الدخول
+      if (!r.orders) continue;
+      const now = seenOf(r.orders);
+      const changed = r.orders.filter((o) => e.seen[o.id] && e.seen[o.id] !== now[o.id]);
+      const added = r.orders.some((o) => !e.seen[o.id]);
+      if (!changed.length && !added) {
+        if (!r.orders.some(isOpen)) await env.CONFIG.delete(k);
+        continue;
+      }
+      // نحفظ قبل الإرسال حتى ما يتكرر الإشعار
+      if (r.orders.some(isOpen)) {
+        await env.CONFIG.put(k, JSON.stringify({ ...e, seen: now }), { expirationTtl: OW_TTL });
+      } else {
+        await env.CONFIG.delete(k);
+      }
+      for (const o of changed.slice(0, 3)) {
+        const text = 'طلبك رقم ' + o.number + ' صار: ' + o.name;
+        const res = await osSend(key, {
+          include_subscription_ids: e.subs,
+          headings: { en: 'تحديث على طلبك', ar: 'تحديث على طلبك' },
+          contents: { en: text, ar: text },
+          data: { order_id: o.id, order_number: o.number },
+        });
+        sent.push(res.status);
+      }
+    } catch { /* عميل واحد ما يوقف الباقين */ }
+  }
+  if (sent.length) await env.CONFIG.put('auto:orders', JSON.stringify({ at: Date.now(), sent: sent.length, status: sent[0] }));
+}
+
 /** حالة التذكيرات التلقائية للوحة. */
 async function autoStatus(env) {
   const w = await loadWatch(env);
@@ -989,5 +1143,8 @@ async function autoStatus(env) {
     watching: Object.entries(w).map(([id, e]) => ({ id, name: e.name, n: e.subs.length })),
     cart: await parse('auto:cart'),
     stock: await parse('auto:stock'),
+    orders: await parse('auto:orders'),
+    ordersWatching: (await env.CONFIG.list({ prefix: OW })).keys.length,
+    ordersError: await parse('auto:orders_err'),
   }, 200, { 'cache-control': 'no-store' });
 }

@@ -271,6 +271,11 @@ class StoreBridge {
       return { guest: guest, user: user };
     },
 
+    token: async function(){
+      try { if (salla.config.isGuest()) return ''; } catch(e) {}
+      try { return String(salla.storage.get('token') || ''); } catch(e) { return ''; }
+    },
+
     login: async function(a){
       noRedirect();
       return await salla.api.auth.login({ type: 'mobile', phone: a.phone, country_code: 'SA', country_key: '+966' });

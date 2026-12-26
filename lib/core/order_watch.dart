@@ -8,6 +8,7 @@ import '../screens/orders_screen.dart';
 import '../widgets/common.dart';
 import 'notify_prefs.dart';
 import 'order.dart';
+import 'order_alerts.dart';
 import 'push.dart';
 import 'store_api.dart';
 
@@ -27,6 +28,7 @@ class OrderWatch {
       if (!await StoreApi.isLoggedIn()) return;
       final orders = await OrdersApi.list();
       if (orders.isEmpty) return;
+      OrderAlerts.register(); // إشعارات الحالة والتطبيق مقفل
       final p = await SharedPreferences.getInstance();
       final raw = p.getString(_key);
       final first = raw == null; // أول مرة: نحفظ بدون تنبيه

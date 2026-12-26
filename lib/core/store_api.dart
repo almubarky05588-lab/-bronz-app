@@ -1,5 +1,6 @@
 import 'cart.dart';
 import 'product.dart';
+import 'order_alerts.dart';
 import 'push.dart';
 import 'store_bridge.dart';
 import 'util.dart';
@@ -423,6 +424,8 @@ class StoreApi {
   }
 
   static Future<void> logout() async {
+    // قبل ما تنمسح الجلسة: نلغي إشعارات الطلبات لهذا الجوال
+    await OrderAlerts.unregister().timeout(const Duration(seconds: 8), onTimeout: () {});
     Push.forget();
     await _b.clearSession();
   }

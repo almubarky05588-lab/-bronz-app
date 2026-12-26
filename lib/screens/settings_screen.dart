@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/app_version.dart';
 import '../core/config.dart';
 import '../core/notify_prefs.dart';
+import '../core/order_alerts.dart';
 import '../core/push.dart';
 import '../core/store_api.dart';
 import '../core/theme.dart';
@@ -133,6 +134,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           activeColor: Colors.white,
           onChanged: (v) async {
             await NotifyPrefs.set(pref, v);
+            if (identical(pref, NotifyPrefs.orders)) v ? OrderAlerts.register() : OrderAlerts.unregister();
             if (v) await Push.askPermission();
           },
         ),
