@@ -1,0 +1,60 @@
++ break
++ sleep 25
++ shot 00
++ xcrun simctl io 8D480244-9FA9-4171-AC1D-AF5BB496C7F2 screenshot /tmp/s.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /tmp/s.png
++ sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out /tmp/o/00.jpg
++ '[' 1 = 0 ']'
++ for i in 01 02 03 04 05
++ echo 1
++ sleep 17
++ '[' 01 = 02 ']'
++ shot 01
++ xcrun simctl io 8D480244-9FA9-4171-AC1D-AF5BB496C7F2 screenshot /tmp/s.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /tmp/s.png
++ sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out /tmp/o/01.jpg
++ for i in 01 02 03 04 05
++ echo 2
++ sleep 17
++ '[' 02 = 02 ']'
++ sleep 12
++ shot 02
++ xcrun simctl io 8D480244-9FA9-4171-AC1D-AF5BB496C7F2 screenshot /tmp/s.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /tmp/s.png
++ sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out /tmp/o/02.jpg
++ for i in 01 02 03 04 05
++ echo 3
++ sleep 17
++ '[' 03 = 02 ']'
++ shot 03
++ xcrun simctl io 8D480244-9FA9-4171-AC1D-AF5BB496C7F2 screenshot /tmp/s.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /tmp/s.png
++ sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out /tmp/o/03.jpg
++ for i in 01 02 03 04 05
++ echo 4
++ sleep 17
++ '[' 04 = 02 ']'
++ shot 04
++ xcrun simctl io 8D480244-9FA9-4171-AC1D-AF5BB496C7F2 screenshot /tmp/s.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /tmp/s.png
++ sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out /tmp/o/04.jpg
++ for i in 01 02 03 04 05
++ echo 5
++ sleep 17
++ '[' 05 = 02 ']'
++ shot 05
++ xcrun simctl io 8D480244-9FA9-4171-AC1D-AF5BB496C7F2 screenshot /tmp/s.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /tmp/s.png
++ sips -s format jpeg -s formatOptions 70 -Z 1500 /tmp/s.png --out /tmp/o/05.jpg
++ grep -vE '^\s*$' /tmp/app.log
++ grep -iE 'exception|overflow|error|RenderFlex|dart:'
++ sort
++ uniq -c
++ head -80
++ tail -60 /tmp/app.log
