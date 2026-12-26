@@ -339,6 +339,7 @@ class HomeScreen extends StatelessWidget {
           if (page > 1) return const <Product>[];
           return StoreApi.byLinks(b.links);
         };
+        return _rail(title, source, _customMore(context, title, source, b), b);
       case 'category':
         if (b.id == null) return null;
         final c = findCategory(b.id!) ?? StoreCategory(b.id!, b.title, Ph.tag);
@@ -352,7 +353,36 @@ class HomeScreen extends StatelessWidget {
     return _rail(title, source, () => _openList(context, title, source), b);
   }
 
-  Widget _rail(String title, Future<List<Product>> Function({int page}) source, VoidCallback onMore, HomeBlock b) =>
+  /// «عرض الكل» للقوائم المختارة يدويًا: يفتح القسم كامل، مو المنتجات المختارة بس.
+  /// لو ما فيه قسم يطابق العنوان والرئيسية تعرض القائمة كلها، ما يظهر الزر.
+  VoidCallback? _customMore(
+    BuildContext context,
+    String title,
+    Future<List<Product>> Function({int page}) picks,
+    HomeBlock b,
+  ) {
+    final cats = categoriesForTitle(title);
+    if (cats.length == 1) {
+      final c = cats.first;
+      return () => openCategory(context, StoreCategory(c.id, title, c.icon, c.children));
+    }
+    if (cats.length > 1) {
+      return () => _openList(context, title, ({int page = 1}) async {
+            final parts = await Future.wait(cats.map((c) => StoreApi.byCategory(c.id, page: page)));
+            return [for (final p in parts) ...p];
+          });
+    }
+    if (title.contains('مبيع')) {
+      return () => _openList(context, title, ({int page = 1}) async {
+            if (page > 1) return const <Product>[];
+            final parts = await Future.wait([picks(), StoreApi.bestSellers()]);
+            return [for (final p in parts) ...p];
+          });
+    }
+    return b.links.length > b.limit ? () => _openList(context, title, picks) : null;
+  }
+
+  Widget _rail(String title, Future<List<Product>> Function({int page}) source, VoidCallback? onMore, HomeBlock b) =>
       ProductRail(
         key: ValueKey('rail-${b.source}-${b.id}-${b.style}-${b.limit}-${b.links.join('|').hashCode}'),
         title: title,
