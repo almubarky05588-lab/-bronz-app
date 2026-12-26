@@ -378,6 +378,8 @@ function loadAuto() {
     line('🔔 منتجات ينتظرها العملاء: ' + (w.length ? '' : 'ما فيه'));
     w.slice(0, 20).forEach(function (x) { line('• ' + (x.name || ('منتج ' + x.id)) + ' — ' + x.n + ' عميل'); });
     if (a.stock && a.stock.sent) line('🎉 آخر تنبيه توفّر: ' + a.stock.sent.map(function (x) { return x.name; }).join('، '));
+    line('📦 عملاء نتابع حالة طلباتهم: ' + (a.ordersWatching || 0));
+    if (a.orders && a.orders.at) line('📦 آخر إشعار حالة طلب: ' + new Date(a.orders.at).toLocaleString('ar-SA'));
   }).catch(function () { $('autoBox').textContent = 'تعذّر تحميل الحالة'; });
 }
 $('saveKey').onclick = function () { var k = $('keyIn').value.trim(); if (!k) return; LS.set(KEY, k); showKey(); };

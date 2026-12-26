@@ -7,6 +7,7 @@ import '../core/store_api.dart';
 import '../core/theme.dart';
 import '../core/util.dart';
 import '../widgets/common.dart';
+import '../widgets/v3.dart';
 
 /// شاشة «أرسله كهدية»: يختار العميل باقة التغليف (الورد والشوكولاتة للرياض فقط)
 /// ويكتب بيانات المستلم ورسالته، وتتضاف الخدمة للسلة بسعرها.
@@ -17,6 +18,7 @@ class GiftSheet extends StatefulWidget {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
         backgroundColor: Colors.transparent,
         builder: (_) => const GiftSheet(),
       );
@@ -103,20 +105,38 @@ class _GiftSheetState extends State<GiftSheet> {
           color: BronzColors.bg,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        child: SafeArea(
-          top: false,
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: BronzColors.line, borderRadius: BorderRadius.circular(2)),
-                ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // رأس ثابت: مقبض السحب + زر الإغلاق (السحب من هنا يقفل الصفحة)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: BronzColors.line, borderRadius: BorderRadius.circular(2)),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Semantics(
+                      button: true,
+                      label: 'إغلاق',
+                      child: FloatCircle(icon: Ph.x, onTap: () => Navigator.of(context).pop()),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
+            ),
+            Flexible(
+              child: ListView(
+            shrinkWrap: true,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.paddingOf(context).bottom),
+            children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(BronzRadius.card),
                 child: Image.asset('assets/v3/gift.jpg', height: 170, fit: BoxFit.cover),
@@ -217,7 +237,9 @@ class _GiftSheetState extends State<GiftSheet> {
                 ),
               ),
             ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );

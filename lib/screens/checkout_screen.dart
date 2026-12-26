@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../core/cart.dart';
+import '../core/order_watch.dart';
 import '../core/store_api.dart';
 import '../core/store_bridge.dart';
 import '../core/theme.dart';
@@ -169,6 +170,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (_phase == _Phase.done) return;
     Cart.instance.clear();
     if (mounted) setState(() => _phase = _Phase.done);
+    // الطلب الجديد: نسجّله عشان توصل إشعارات حالته
+    Future.delayed(const Duration(seconds: 5), OrderWatch.check);
   }
 
   // ───────── الواجهة ─────────
