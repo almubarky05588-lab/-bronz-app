@@ -86,6 +86,8 @@ platform :ios do
       skip_screenshots: ENV["SKIP_SHOTS"] == "1",
       overwrite_screenshots: ENV["SKIP_SHOTS"] != "1",
       submit_for_review: true,
+      # لو فيه نسخة أقدم تنتظر المراجعة نسحبها ونرسل هذي بدالها
+      reject_if_possible: true,
       automatic_release: true,
       force: true,
       run_precheck_before_submit: false,
